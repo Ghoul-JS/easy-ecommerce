@@ -1,0 +1,70 @@
+---
+import type { AuthUser } from '../features/auth/service';
+
+interface Props {
+  user: AuthUser | null;
+}
+
+const { user } = Astro.props;
+---
+<header class="site-header">
+  <a class="brand" href="/">🛍️ ecommerce-easy</a>
+  <nav>
+    <a href="/">Catálogo</a>
+    {user && <a href="/cuenta" title="Mi cuenta">{user.email}</a>}
+    {user?.role === 'admin' && <a href="/admin">Admin</a>}
+    {user && (
+      <form action="/api/auth/logout" method="post">
+        <button type="submit">Cerrar sesión</button>
+      </form>
+    )}
+    {!user && <a href="/login">Ingresar</a>}
+    {!user && <a href="/registro">Registrarse</a>}
+  </nav>
+</header>
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-decoration: none;
+    color: #1a56db;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: #374151;
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  nav form {
+    display: inline;
+    margin: 0;
+  }
+  nav button {
+    background: none;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+    font: inherit;
+    color: #374151;
+  }
+  nav button:hover {
+    background: #f3f4f6;
+  }
+</style>

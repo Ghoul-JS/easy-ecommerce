@@ -1,0 +1,38 @@
+---
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+// Defensivo: los tests con Container API NO corren middleware, así que
+// `Astro.locals` puede llegar vacío/ausente → tratamos todo como "sin sesión".
+const user = Astro.locals?.user ?? null;
+---
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <Header user={user} />
+    <main><slot /></main>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        max-width: 1100px;
+      }
+      main {
+        margin: 2rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+    </style>
+  </body>
+</html>
