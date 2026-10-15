@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Jean Azul">
+  <rect width="200" height="200" fill="#dbeafe"/>
+  <path d="M75 50 L125 50 L130 160 L105 160 L100 100 L95 160 L70 160 Z" fill="#1d4ed8"/>
+  <text x="100" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1d4ed8">Jean Azul</text>
+</svg>

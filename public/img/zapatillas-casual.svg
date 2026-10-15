@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Zapatillas">
+  <rect width="200" height="200" fill="#fef3c7"/>
+  <path d="M50 130 Q60 100 90 100 L110 100 Q130 100 145 125 L150 140 L50 140 Z" fill="#b45309"/>
+  <text x="100" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">Zapatillas</text>
+</svg>

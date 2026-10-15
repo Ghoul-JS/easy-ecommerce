@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Hoodie Gris">
+  <rect width="200" height="200" fill="#e2e8f0"/>
+  <path d="M60 70 L100 50 L140 70 L130 90 L120 85 L120 160 L80 160 L80 85 L70 90 Z" fill="#475569"/>
+  <text x="100" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#475569">Hoodie Gris</text>
+</svg>

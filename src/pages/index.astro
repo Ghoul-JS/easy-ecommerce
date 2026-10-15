@@ -1,16 +1,42 @@
 ---
+import { findAll } from '../features/catalog/repository';
+import ProductCard from '../features/catalog/components/ProductCard.astro';
+
+const products = await findAll();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>ecommerce-easy — Catálogo</title>
+  </head>
+  <body>
+    <h1>Catálogo</h1>
+    {products.length === 0 ? (
+      <p class="empty">No hay productos disponibles todavía. ¡Volvé pronto!</p>
+    ) : (
+      <div class="grid">
+        {products.map((product) => <ProductCard product={product} />)}
+      </div>
+    )}
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+        max-width: 1100px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.25rem;
+      }
+      .empty {
+        color: #666;
+        font-size: 1.1rem;
+      }
+    </style>
+  </body>
 </html>

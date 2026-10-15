@@ -1,43 +1,56 @@
-# Astro Starter Kit: Minimal
+# ecommerce-easy
 
-```sh
-npm create astro@latest -- --template minimal
+Ecommerce scaffold + catálogo (Fase 1) — Astro 7 SSR + MongoDB + Vitest + TypeScript strict.
+
+## Requisitos
+
+- Node.js >= 22.12 (probado con v24)
+- Una base MongoDB: [MongoDB Atlas free tier](https://www.mongodb.com/atlas) (recomendado) o cualquier MongoDB 6+
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env   # y completá MONGODB_URI con tu connection string
+npm run seed           # crea/actualiza los productos de ejemplo (idempotente)
+npm run dev            # http://localhost:4321
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Si falta `MONGODB_URI` (o es inválida), el server **no arranca**: la validación Zod falla al inicio nombrando la variable faltante.
 
-## 🚀 Project Structure
+## Scripts
 
-Inside of your Astro project, you'll see the following folders and files:
+| Comando           | Qué hace                                                    |
+| ----------------- | ----------------------------------------------------------- |
+| `npm run dev`     | Dev server SSR (falla al arrancar si el env es inválido)     |
+| `npm run check`   | `astro check` — type-check estricto, 0 errores               |
+| `npm test`        | Vitest (mongodb-memory-server, **sin red ni Atlas**)         |
+| `npm run seed`    | Upsert idempotente de productos por `slug`                   |
+| `npm run build`   | Build de producción (adapter node standalone)                |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+## Estructura
+
+```
+src/
+  env.schema.ts          # fuente única de verdad del env (Zod)
+  env.ts                 # env validada (import.meta.env / process.env)
+  lib/db.ts              # connectDB() con promise-cache por proceso
+  lib/fail-fast-env.ts   # integration: valida env al arrancar el dev server
+  features/catalog/
+    model.ts             # Product schema (slug único, price > 0, stock entero >= 0)
+    repository.ts        # findAll / findBySlug / upsertMany
+    components/          # ProductCard.astro
+  pages/
+    index.astro          # listado SSR + estado vacío
+    productos/[slug].astro  # detalle o 404
+scripts/                 # seed.ts + datos
+tests/                   # modelo, repositorio y páginas (Vitest)
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Tests
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+```bash
+npm test
+```
 
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+La suite usa `mongodb-memory-server`: pasa **sin** Atlas y sin red. Los tests nunca marcan `MONGODB_URI` real (vitest.config.ts lo pisa con un placeholder local).

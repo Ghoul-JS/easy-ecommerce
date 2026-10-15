@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Gorra">
+  <rect width="200" height="200" fill="#fce7f3"/>
+  <path d="M65 115 Q65 70 100 70 Q135 70 135 115 Z" fill="#be185d"/>
+  <rect x="130" y="115" width="35" height="12" rx="6" fill="#be185d"/>
+  <text x="100" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#be185d">Gorra</text>
+</svg>
