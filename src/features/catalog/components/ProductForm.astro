@@ -11,55 +11,71 @@ interface Props {
 
 const { action, submitLabel, product, intent } = Astro.props;
 ---
-<form action={action} method="post" class="stack">
+<form action={action} method="post" class="stack max-w-lg">
   {intent && <input type="hidden" name="intent" value={intent} />}
-  <label for="slug">Slug (URL)</label>
-  <input
-    id="slug"
-    name="slug"
-    required
-    pattern="[a-z0-9]+(-[a-z0-9]+)*"
-    title="Solo letras, números y guiones"
-    placeholder="gorra-bordada"
-    value={product?.slug ?? ''}
-  />
-  <label for="name">Nombre</label>
-  <input id="name" name="name" required value={product?.name ?? ''} />
-  <label for="description">Descripción</label>
-  <textarea id="description" name="description" required rows="4">{product?.description ?? ''}</textarea>
-  <label for="price">Precio (COP)</label>
-  <input id="price" name="price" type="number" min="1" step="1" required value={product?.price ?? ''} />
-  <label for="stock">Stock</label>
-  <input id="stock" name="stock" type="number" min="0" step="1" required value={product?.stock ?? ''} />
-  <label for="image">Imagen (ruta)</label>
-  <input id="image" name="image" required placeholder="/img/gorra.svg" value={product?.image ?? ''} />
-  <button type="submit">{submitLabel}</button>
+  <div>
+    <label class="label" for="slug">Slug (URL)</label>
+    <input
+      class="field"
+      id="slug"
+      name="slug"
+      required
+      pattern="[a-z0-9]+(-[a-z0-9]+)*"
+      title="Solo letras, números y guiones"
+      placeholder="gorra-bordada"
+      value={product?.slug ?? ''}
+    />
+  </div>
+  <div>
+    <label class="label" for="name">Nombre</label>
+    <input class="field" id="name" name="name" required value={product?.name ?? ''} />
+  </div>
+  <div>
+    <label class="label" for="description">Descripción</label>
+    <textarea
+      class="field resize-y"
+      id="description"
+      name="description"
+      required
+      rows="4">{product?.description ?? ''}</textarea
+    >
+  </div>
+  <div>
+    <label class="label" for="price">Precio (COP)</label>
+    <input
+      class="field"
+      id="price"
+      name="price"
+      type="number"
+      min="1"
+      step="1"
+      required
+      value={product?.price ?? ''}
+    />
+  </div>
+  <div>
+    <label class="label" for="stock">Stock</label>
+    <input
+      class="field"
+      id="stock"
+      name="stock"
+      type="number"
+      min="0"
+      step="1"
+      required
+      value={product?.stock ?? ''}
+    />
+  </div>
+  <div>
+    <label class="label" for="image">Imagen (ruta)</label>
+    <input
+      class="field"
+      id="image"
+      name="image"
+      required
+      placeholder="/img/gorra.svg"
+      value={product?.image ?? ''}
+    />
+  </div>
+  <button class="btn btn-primary" type="submit">{submitLabel}</button>
 </form>
-<style>
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: 480px;
-  }
-  .stack input,
-  .stack textarea {
-    padding: 0.5rem;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font: inherit;
-  }
-  .stack button {
-    margin-top: 0.5rem;
-    padding: 0.6rem;
-    background: #1a56db;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font: inherit;
-    cursor: pointer;
-  }
-  .stack button:hover {
-    background: #1747b5;
-  }
-</style>

@@ -1,0 +1,271 @@
+/*
+ * Sistema de diseño — Tailwind CSS v4 (CSS-first).
+ *
+ * En v4 NO existe tailwind.config.js: los tokens viven en @theme y se
+ * convierten en variables CSS en :root. Los namespaces definen qué
+ * utilidades generan (--color-* → bg-/text-/border-, --shadow-* → shadow-…,
+ * --radius-* → rounded-…). Las variables sin namespace (ej. --control-*)
+ * solo existen como CSS vars para usar desde nuestro CSS.
+ *
+ * Basado en la skill saas-product-ui-system (references/design-tokens.css),
+ * anclado a la marca existente del proyecto (#1a56db = brand-600).
+ */
+@import "tailwindcss";
+
+@theme {
+  /* ---------- Tipografía (sin webfonts externas: sin red, sin FOUT) ---------- */
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
+    Arial, sans-serif;
+
+  /* ---------- Marca: escala azul anclada en #1a56db (brand-600) ---------- */
+  --color-brand-50: hsl(221 100% 97%);
+  --color-brand-100: hsl(222 95% 93%);
+  --color-brand-200: hsl(222 90% 86%);
+  --color-brand-300: hsl(222 85% 76%);
+  --color-brand-400: hsl(222 82% 64%);
+  --color-brand-500: hsl(221 79% 55%);
+  --color-brand-600: hsl(221 79% 48%); /* ≈ #1a56db — el azul original */
+  --color-brand-700: hsl(222 72% 40%);
+  --color-brand-800: hsl(223 66% 33%);
+  --color-brand-900: hsl(224 60% 26%);
+
+  /* ---------- Superficies neutras (light-first retail) ---------- */
+  --color-canvas: hsl(220 23% 98%);
+  --color-surface: hsl(0 0% 100%);
+  --color-subtle: hsl(220 18% 96%);
+  --color-inset: hsl(220 18% 94%);
+  --color-line: hsl(220 16% 90%);
+  --color-line-strong: hsl(220 14% 82%);
+
+  /* ---------- Texto ---------- */
+  --color-ink: hsl(224 28% 14%);
+  --color-ink-soft: hsl(220 12% 37%);
+  --color-ink-mute: hsl(220 10% 50%);
+
+  /* ---------- Colores semánticos (solo para estado/valor) ---------- */
+  --color-ok-50: hsl(145 64% 96%);
+  --color-ok-100: hsl(145 58% 90%);
+  --color-ok-500: hsl(142 71% 45%);
+  --color-ok-600: hsl(142 72% 35%);
+
+  --color-warn-50: hsl(48 100% 96%);
+  --color-warn-100: hsl(48 96% 89%);
+  --color-warn-500: hsl(38 92% 50%);
+  --color-warn-600: hsl(32 95% 44%);
+
+  --color-danger-50: hsl(0 86% 97%);
+  --color-danger-100: hsl(0 93% 94%);
+  --color-danger-200: hsl(0 92% 89%);
+  --color-danger-500: hsl(0 84% 60%);
+  --color-danger-600: hsl(0 72% 51%);
+  --color-danger-700: hsl(0 66% 44%);
+
+  --color-info-50: hsl(199 100% 96%);
+  --color-info-100: hsl(198 100% 90%);
+  --color-info-500: hsl(199 89% 48%);
+  --color-info-600: hsl(201 96% 40%);
+
+  /* ---------- Sombras y radios ---------- */
+  --shadow-soft: 0 1px 2px hsla(224 30% 10% / 0.06),
+    0 8px 20px hsla(224 30% 10% / 0.04);
+  --shadow-medium: 0 2px 6px hsla(224 30% 10% / 0.08),
+    0 12px 28px hsla(224 30% 10% / 0.06);
+  --radius-card: 0.875rem;
+
+  /* ---------- Controles y foco (sin namespace: solo vars) ---------- */
+  --control-md: 2.5rem;
+  --focus-ring: hsla(221 79% 48% / 0.30);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  /* A11y: aunque una hoja de estilos se coma los defaults, el foco visible
+     nunca desaparece (WCAG 2.4.7). */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ---------- Botones: una familia, tres intenciones ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--control-md);
+    padding: 0.625rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .btn-primary {
+    background-color: var(--color-brand-600);
+    color: hsl(0 0% 100%);
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-primary:hover {
+    background-color: var(--color-brand-700);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+  .btn-secondary:hover {
+    background-color: var(--color-subtle);
+  }
+
+  .btn-danger {
+    background-color: transparent;
+    color: var(--color-danger-600);
+    border-color: var(--color-danger-200);
+  }
+  .btn-danger:hover {
+    background-color: var(--color-danger-50);
+  }
+
+  .btn-sm {
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  /* ---------- Campos de formulario ---------- */
+  .field {
+    width: 100%;
+    min-height: var(--control-md);
+    padding: 0.5rem 0.75rem;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-lg);
+    /* 16px evita el zoom automático de iOS al enfocar (a11y) */
+    font-size: 1rem;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  .field::placeholder {
+    color: var(--color-ink-mute);
+  }
+
+  /* ---------- Alerta de error (roles: alert en el markup) ---------- */
+  .alert-error {
+    max-width: 48rem;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-danger-50);
+    color: var(--color-danger-700);
+    border: 1px solid var(--color-danger-100);
+    border-radius: var(--radius-lg);
+    font-size: 0.9375rem;
+  }
+
+  /* ---------- Card: UNA familia para todo el sitio ---------- */
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+  }
+
+  /* ---------- Grilla auto-fit del catálogo (mobile-first) ---------- */
+  .auto-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(18rem, 100%), 1fr)
+    );
+  }
+
+  /* ---------- Stack de formularios (grupos label+campo apilados) ---------- */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  /* ---------- Links dentro de copy (los del nav usan utilidades) ---------- */
+  .link {
+    color: var(--color-brand-700);
+    font-weight: 500;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- Tabla operativa (admin) ---------- */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .data-table th {
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    background-color: var(--color-subtle);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .data-table td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .data-table tbody tr:hover {
+    background-color: var(--color-subtle);
+  }
+}

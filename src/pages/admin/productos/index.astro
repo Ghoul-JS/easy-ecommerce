@@ -10,90 +10,52 @@ const products = await findAll();
 const error = Astro.url.searchParams.get('error');
 ---
 <Layout title="Productos — Admin">
-  <h1>Productos</h1>
-  {error && <p class="error" role="alert">{error}</p>}
-  <p><a href="/admin/productos/nuevo">+ Nuevo producto</a></p>
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-3xl">Productos</h1>
+    <a class="btn btn-primary btn-sm" href="/admin/productos/nuevo">+ Nuevo producto</a>
+  </div>
+  {error && <p class="alert-error mb-6" role="alert">{error}</p>}
   {products.length === 0 ? (
-    <p class="empty">No hay productos. Creá el primero.</p>
+    <p class="text-ink-soft">No hay productos. Creá el primero.</p>
   ) : (
-    <table>
-      <thead>
-        <tr>
-          <th>Nombre</th>
-          <th>Precio</th>
-          <th>Stock</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {products.map((product) => (
+    <div class="max-w-3xl overflow-x-auto">
+      <table class="data-table">
+        <thead>
           <tr>
-            <td>{product.name}</td>
-            <td>{product.price}</td>
-            <td>{product.stock}</td>
-            <td class="actions">
-              <a href={`/admin/productos/${product.slug}`}>Editar</a>
-              <form action={`/api/admin/productos/${product.slug}`} method="post" class="inline">
-                <input type="hidden" name="intent" value="delete" />
-                <button
-                  type="submit"
-                  onclick="return confirm('¿Eliminar este producto del catálogo?')"
-                >
-                  Eliminar
-                </button>
-              </form>
-            </td>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Acciones</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {products.map((product) => (
+            <tr>
+              <td>{product.name}</td>
+              <td class="tabular-nums">{product.price}</td>
+              <td class="tabular-nums">{product.stock}</td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <a
+                    class="link text-sm"
+                    href={`/admin/productos/${product.slug}`}>Editar</a
+                  >
+                  <form action={`/api/admin/productos/${product.slug}`} method="post" class="m-0">
+                    <input type="hidden" name="intent" value="delete" />
+                    <button
+                      class="btn btn-danger btn-sm"
+                      type="submit"
+                      onclick="return confirm('¿Eliminar este producto del catálogo?')"
+                    >
+                      Eliminar
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )}
-  <style>
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      max-width: 800px;
-    }
-    th,
-    td {
-      border: 1px solid #e5e7eb;
-      padding: 0.5rem 0.75rem;
-      text-align: left;
-    }
-    th {
-      background: #f9fafb;
-    }
-    .actions {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-    }
-    .inline {
-      display: inline;
-      margin: 0;
-    }
-    .inline button {
-      background: none;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      border-radius: 6px;
-      padding: 0.2rem 0.6rem;
-      cursor: pointer;
-      font: inherit;
-    }
-    .inline button:hover {
-      background: #fef2f2;
-    }
-    .error {
-      color: #b91c1c;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      padding: 0.6rem 0.8rem;
-      max-width: 800px;
-    }
-    .empty {
-      color: #666;
-    }
-  </style>
 </Layout>

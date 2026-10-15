@@ -7,56 +7,37 @@ if (Astro.locals?.user) return Astro.redirect('/cuenta');
 const error = Astro.url.searchParams.get('error');
 ---
 <Layout title="Creá tu cuenta — ecommerce-easy">
-  <h1>Crear cuenta</h1>
-  {error && <p class="error" role="alert">{error}</p>}
-  <form action="/api/auth/register" method="post" class="stack">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" required autocomplete="email" />
-    <label for="password">Contraseña (mínimo 8 caracteres)</label>
-    <input
-      id="password"
-      name="password"
-      type="password"
-      required
-      minlength="8"
-      autocomplete="new-password"
-    />
-    <button type="submit">Registrarme</button>
-  </form>
-  <p>¿Ya tenés cuenta? <a href="/login">Ingresá</a></p>
-  <style>
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      max-width: 360px;
-    }
-    .stack input {
-      padding: 0.5rem;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font: inherit;
-    }
-    .stack button {
-      margin-top: 0.5rem;
-      padding: 0.6rem;
-      background: #1a56db;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font: inherit;
-      cursor: pointer;
-    }
-    .stack button:hover {
-      background: #1747b5;
-    }
-    .error {
-      color: #b91c1c;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      padding: 0.6rem 0.8rem;
-      max-width: 360px;
-    }
-  </style>
+  <div class="card mx-auto max-w-sm p-6 sm:p-8">
+    <h1 class="text-2xl">Crear cuenta</h1>
+    {error && <p class="alert-error mt-4" role="alert">{error}</p>}
+    <form action="/api/auth/register" method="post" class="stack mt-6">
+      <div>
+        <label class="label" for="email">Email</label>
+        <input
+          class="field"
+          id="email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+        />
+      </div>
+      <div>
+        <label class="label" for="password">Contraseña (mínimo 8 caracteres)</label>
+        <input
+          class="field"
+          id="password"
+          name="password"
+          type="password"
+          required
+          minlength="8"
+          autocomplete="new-password"
+        />
+      </div>
+      <button class="btn btn-primary w-full" type="submit">Registrarme</button>
+    </form>
+    <p class="mt-6 text-sm text-ink-soft">
+      ¿Ya tenés cuenta? <a class="link" href="/login">Ingresá</a>
+    </p>
+  </div>
 </Layout>

@@ -6,7 +6,9 @@ const guard = requireAdmin(Astro.locals?.user);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
 ---
 <Layout title="Admin — ecommerce-easy">
-  <h1>Panel de administración</h1>
-  <p>Gestioná los productos del catálogo público.</p>
-  <a href="/admin/productos">→ Gestionar productos</a>
+  <div class="mb-8">
+    <h1 class="text-3xl">Panel de administración</h1>
+    <p class="mt-2 text-ink-soft">Gestioná los productos del catálogo público.</p>
+  </div>
+  <a class="btn btn-primary" href="/admin/productos">→ Gestionar productos</a>
 </Layout>

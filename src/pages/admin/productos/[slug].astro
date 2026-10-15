@@ -17,8 +17,8 @@ if (!product) {
 const error = Astro.url.searchParams.get('error');
 ---
 <Layout title={`Editar ${product.name} — Admin`}>
-  <h1>Editar producto</h1>
-  {error && <p class="error" role="alert">{error}</p>}
+  <h1 class="mb-4 text-3xl">Editar producto</h1>
+  {error && <p class="alert-error mb-4" role="alert">{error}</p>}
   <ProductForm
     action={`/api/admin/productos/${slug}`}
     submitLabel="Guardar cambios"
@@ -28,36 +28,13 @@ const error = Astro.url.searchParams.get('error');
   <form
     action={`/api/admin/productos/${slug}`}
     method="post"
-    class="danger"
+    class="mt-6"
     onsubmit="return confirm('¿Eliminar este producto del catálogo?')"
   >
     <input type="hidden" name="intent" value="delete" />
-    <button type="submit">Eliminar producto</button>
+    <button type="submit" class="btn btn-danger">Eliminar producto</button>
   </form>
-  <p><a href="/admin/productos">← Volver</a></p>
-  <style>
-    .error {
-      color: #b91c1c;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      padding: 0.6rem 0.8rem;
-      max-width: 480px;
-    }
-    .danger {
-      margin-top: 1.5rem;
-    }
-    .danger button {
-      background: none;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      border-radius: 6px;
-      padding: 0.4rem 0.8rem;
-      cursor: pointer;
-      font: inherit;
-    }
-    .danger button:hover {
-      background: #fef2f2;
-    }
-  </style>
+  <p class="mt-6">
+    <a class="link text-sm" href="/admin/productos">← Volver</a>
+  </p>
 </Layout>

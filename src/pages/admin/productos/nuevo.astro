@@ -9,18 +9,10 @@ if (!guard.ok) return Astro.redirect(guard.redirectTo);
 const error = Astro.url.searchParams.get('error');
 ---
 <Layout title="Nuevo producto — Admin">
-  <h1>Nuevo producto</h1>
-  {error && <p class="error" role="alert">{error}</p>}
+  <h1 class="mb-4 text-3xl">Nuevo producto</h1>
+  {error && <p class="alert-error mb-4" role="alert">{error}</p>}
   <ProductForm action="/api/admin/productos" submitLabel="Crear producto" />
-  <p><a href="/admin/productos">← Volver</a></p>
-  <style>
-    .error {
-      color: #b91c1c;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      padding: 0.6rem 0.8rem;
-      max-width: 480px;
-    }
-  </style>
+  <p class="mt-6">
+    <a class="link text-sm" href="/admin/productos">← Volver</a>
+  </p>
 </Layout>

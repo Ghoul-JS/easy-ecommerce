@@ -7,41 +7,20 @@ const guard = requireUser(user);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
 ---
 <Layout title="Mi cuenta — ecommerce-easy">
-  <h1>Mi cuenta</h1>
-  <dl>
-    <dt>Email</dt>
-    <dd>{user!.email}</dd>
-    <dt>Rol</dt>
-    <dd>{user!.role}</dd>
-  </dl>
-  <form action="/api/auth/logout" method="post">
-    <button type="submit">Cerrar sesión</button>
-  </form>
-  <style>
-    dl {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0.4rem 1rem;
-      max-width: 360px;
-    }
-    dt {
-      font-weight: 600;
-      color: #6b7280;
-    }
-    dd {
-      margin: 0;
-    }
-    button {
-      margin-top: 1rem;
-      padding: 0.5rem 1rem;
-      background: none;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font: inherit;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #f3f4f6;
-    }
-  </style>
+  <div class="card max-w-md p-6">
+    <h1 class="text-2xl">Mi cuenta</h1>
+    <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      <dt class="font-semibold text-ink-soft">Email</dt>
+      <dd class="break-words text-ink">{user!.email}</dd>
+      <dt class="font-semibold text-ink-soft">Rol</dt>
+      <dd>
+        <span class="inline-block rounded-full bg-subtle px-2.5 py-0.5 text-xs font-medium capitalize text-ink-soft">
+          {user!.role}
+        </span>
+      </dd>
+    </dl>
+    <form action="/api/auth/logout" method="post" class="mt-6">
+      <button type="submit" class="btn btn-secondary">Cerrar sesión</button>
+    </form>
+  </div>
 </Layout>

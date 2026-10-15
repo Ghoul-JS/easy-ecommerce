@@ -7,64 +7,31 @@ interface Props {
 
 const { user } = Astro.props;
 ---
-<header class="site-header">
-  <a class="brand" href="/">🛍️ ecommerce-easy</a>
-  <nav>
-    <a href="/">Catálogo</a>
-    {user && <a href="/cuenta" title="Mi cuenta">{user.email}</a>}
-    {user?.role === 'admin' && <a href="/admin">Admin</a>}
-    {user && (
-      <form action="/api/auth/logout" method="post">
-        <button type="submit">Cerrar sesión</button>
-      </form>
-    )}
-    {!user && <a href="/login">Ingresar</a>}
-    {!user && <a href="/registro">Registrarse</a>}
-  </nav>
+<header class="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur">
+  <div
+    class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6"
+  >
+    <a class="text-lg font-bold text-brand-700" href="/">🛍️ ecommerce-easy</a>
+    <nav class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <a class="text-ink-soft underline-offset-4 hover:text-ink hover:underline" href="/">Catálogo</a>
+      {user && (
+        <a
+          class="max-w-48 truncate text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+          href="/cuenta"
+          title="Mi cuenta">{user.email}</a>
+      )}
+      {user?.role === 'admin' && (
+        <a class="text-ink-soft underline-offset-4 hover:text-ink hover:underline" href="/admin">Admin</a>
+      )}
+      {user && (
+        <form action="/api/auth/logout" method="post" class="m-0">
+          <button type="submit" class="btn btn-secondary btn-sm">Cerrar sesión</button>
+        </form>
+      )}
+      {!user && (
+        <a class="text-ink-soft underline-offset-4 hover:text-ink hover:underline" href="/login">Ingresar</a>
+      )}
+      {!user && <a class="btn btn-primary btn-sm" href="/registro">Registrarse</a>}
+    </nav>
+  </div>
 </header>
-<style>
-  .site-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    padding: 1rem 2rem;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  .brand {
-    font-weight: 700;
-    font-size: 1.1rem;
-    text-decoration: none;
-    color: #1a56db;
-  }
-  nav {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-  nav a {
-    color: #374151;
-    text-decoration: none;
-  }
-  nav a:hover {
-    text-decoration: underline;
-  }
-  nav form {
-    display: inline;
-    margin: 0;
-  }
-  nav button {
-    background: none;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 0.3rem 0.7rem;
-    cursor: pointer;
-    font: inherit;
-    color: #374151;
-  }
-  nav button:hover {
-    background: #f3f4f6;
-  }
-</style>

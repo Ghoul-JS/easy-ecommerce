@@ -1,4 +1,5 @@
 ---
+import '../styles/global.css';
 import Header from '../components/Header.astro';
 
 interface Props {
@@ -14,25 +15,14 @@ const user = Astro.locals?.user ?? null;
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>
-  <body>
+  <body class="flex min-h-screen flex-col">
     <Header user={user} />
-    <main><slot /></main>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        margin: 0;
-        max-width: 1100px;
-      }
-      main {
-        margin: 2rem;
-      }
-      h1 {
-        margin-top: 0;
-      }
-    </style>
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <slot />
+    </main>
   </body>
 </html>
