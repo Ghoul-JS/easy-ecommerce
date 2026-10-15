@@ -26,3 +26,27 @@ export async function upsertMany(items: Product[]): Promise<void> {
     })),
   );
 }
+
+/** Admin: alta de producto. Lanza E11000 si el slug ya existe. */
+export async function create(item: Product): Promise<void> {
+  await connectDB();
+  await ProductModel.create(item);
+}
+
+/**
+ * Admin: edición completa por clave natural (slug único).
+ * Devuelve false si el slug del route no existe. Lanza E11000 si
+ * el NUEVO slug ya pertenece a otro producto.
+ */
+export async function updateBySlug(slug: string, item: Product): Promise<boolean> {
+  await connectDB();
+  const result = await ProductModel.updateOne({ slug }, { $set: item });
+  return result.matchedCount > 0;
+}
+
+/** Admin: baja por clave natural. Devuelve false si no existía. */
+export async function deleteBySlug(slug: string): Promise<boolean> {
+  await connectDB();
+  const result = await ProductModel.deleteOne({ slug });
+  return result.deletedCount > 0;
+}

@@ -1,0 +1,26 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { requireAdmin } from '../../../features/auth/guards';
+import ProductForm from '../../../features/catalog/components/ProductForm.astro';
+
+const guard = requireAdmin(Astro.locals?.user);
+if (!guard.ok) return Astro.redirect(guard.redirectTo);
+
+const error = Astro.url.searchParams.get('error');
+---
+<Layout title="Nuevo producto — Admin">
+  <h1>Nuevo producto</h1>
+  {error && <p class="error" role="alert">{error}</p>}
+  <ProductForm action="/api/admin/productos" submitLabel="Crear producto" />
+  <p><a href="/admin/productos">← Volver</a></p>
+  <style>
+    .error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      max-width: 480px;
+    }
+  </style>
+</Layout>

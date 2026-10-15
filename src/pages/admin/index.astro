@@ -1,0 +1,12 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { requireAdmin } from '../../features/auth/guards';
+
+const guard = requireAdmin(Astro.locals?.user);
+if (!guard.ok) return Astro.redirect(guard.redirectTo);
+---
+<Layout title="Admin — ecommerce-easy">
+  <h1>Panel de administración</h1>
+  <p>Gestioná los productos del catálogo público.</p>
+  <a href="/admin/productos">→ Gestionar productos</a>
+</Layout>
