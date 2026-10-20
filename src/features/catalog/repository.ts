@@ -50,3 +50,55 @@ export async function deleteBySlug(slug: string): Promise<boolean> {
   const result = await ProductModel.deleteOne({ slug });
   return result.deletedCount > 0;
 }
+
+/** Ítem de reserva/restauración de stock (checkout). */
+export interface StockItem {
+  slug: string;
+  qty: number;
+}
+
+/**
+ * Reserva stock de forma CONDICIONAL (spec: catalog delta): el update solo
+ * aplica si `stock >= qty`, así dos checkouts concurrentes nunca bajan de 0
+ * — exactamente uno gana la carrera. Multi-producto: si un ítem falla, se
+ * devuelven los ya reservados (rollback compensatorio) y devuelve false.
+ */
+export async function reserveStock(items: StockItem[]): Promise<boolean> {
+  await connectDB();
+  const reserved: StockItem[] = [];
+  try {
+    for (const item of items) {
+      const result = await ProductModel.updateOne(
+        { slug: item.slug, stock: { $gte: item.qty } },
+        { $inc: { stock: -item.qty } },
+      );
+      if (result.matchedCount === 0) {
+        await restoreStock(reserved);
+        return false;
+      }
+      reserved.push(item);
+    }
+    return true;
+  } catch (error) {
+    await restoreStock(reserved);
+    throw error;
+  }
+}
+
+/**
+ * Devuelve stock (webhook de rechazo/expiración). Sin condición de estado:
+ * el caller solo la invoca cuando la TRANSICIÓN de la orden tuvo éxito
+ * (transitionIfPending), que es lo que hace el restore idempotente.
+ */
+export async function restoreStock(items: StockItem[]): Promise<void> {
+  if (items.length === 0) return;
+  await connectDB();
+  await ProductModel.bulkWrite(
+    items.map((item) => ({
+      updateOne: {
+        filter: { slug: item.slug },
+        update: { $inc: { stock: item.qty } },
+      },
+    })),
+  );
+}

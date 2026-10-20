@@ -1,0 +1,26 @@
+---
+import type { OrderStatus } from '../model';
+
+interface Props {
+  status: OrderStatus;
+}
+
+const { status } = Astro.props;
+
+const LABELS: Record<OrderStatus, string> = {
+  pending: 'Pendiente',
+  paid: 'Pagada',
+  rejected: 'Rechazada',
+  cancelled: 'Cancelada',
+  expired: 'Expirada',
+};
+
+const CLASSES: Record<OrderStatus, string> = {
+  pending: 'badge badge-info',
+  paid: 'badge badge-ok',
+  rejected: 'badge badge-danger',
+  cancelled: 'badge badge-muted',
+  expired: 'badge badge-muted',
+};
+---
+<span class={CLASSES[status]}>{LABELS[status]}</span>
