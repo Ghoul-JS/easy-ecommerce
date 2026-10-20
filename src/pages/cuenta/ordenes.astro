@@ -1,0 +1,58 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { requireUser } from '../../features/auth/guards';
+import OrderStatusBadge from '../../features/orders/components/OrderStatusBadge.astro';
+import { findByUser } from '../../features/orders/repository';
+
+const user = Astro.locals?.user ?? null;
+const guard = requireUser(user);
+if (!guard.ok) return Astro.redirect(guard.redirectTo);
+
+const orders = await findByUser(user!.id);
+
+const money = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  maximumFractionDigits: 0,
+});
+---
+<Layout title="Mis órdenes — ecommerce-easy">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl">Mis órdenes</h1>
+    <a class="link" href="/cuenta">← Mi cuenta</a>
+  </div>
+
+  {orders.length === 0 ? (
+    <div class="card mt-6 p-8 text-center">
+      <p class="text-ink-soft">Todavía no hiciste ninguna compra.</p>
+      <a class="btn btn-primary mt-4" href="/">Ver catálogo</a>
+    </div>
+  ) : (
+    <div class="mt-6 stack">
+      {orders.map((order) => (
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm text-ink-soft">
+              {order.createdAt.toLocaleDateString('es-CO', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+              {' · '}
+              {order.items.reduce((sum, item) => sum + item.qty, 0)} ítem(s)
+            </p>
+            <OrderStatusBadge status={order.status} />
+          </div>
+          <ul class="mt-2 list-inside list-disc text-sm text-ink-soft">
+            {order.items.map((item) => (
+              <li>{item.name} × {item.qty} — {money.format(item.unitPrice)}</li>
+            ))}
+          </ul>
+          <p class="mt-2 font-semibold text-ink">{money.format(order.total)}</p>
+        </div>
+      ))}
+    </div>
+  )}
+</Layout>

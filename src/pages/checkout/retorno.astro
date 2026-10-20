@@ -1,0 +1,69 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { requireUser } from '../../features/auth/guards';
+import OrderStatusBadge from '../../features/orders/components/OrderStatusBadge.astro';
+import { findById } from '../../features/orders/repository';
+
+const user = Astro.locals?.user ?? null;
+const guard = requireUser(user);
+if (!guard.ok) return Astro.redirect(guard.redirectTo);
+
+// MP vuelve a back_urls con ?external_reference=<orderId> entre otros params.
+// La fuente de verdad es NUESTRA base (query params falsificables — design D7).
+const orderId = Astro.url.searchParams.get('external_reference');
+const order = orderId ? await findById(orderId) : null;
+const isOwner = order !== null && order.userId === user!.id;
+---
+<Layout title="Estado del pago — ecommerce-easy">
+  <div class="card max-w-lg p-6">
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-2xl">Estado del pago</h1>
+      {order && isOwner && <OrderStatusBadge status={order.status} />}
+    </div>
+
+    {!orderId ? (
+      <div>
+        <p class="alert-info mt-4">
+          No recibimos la referencia de la orden. Revisa el estado en tu historial:
+        </p>
+        <a class="btn btn-secondary mt-4" href="/cuenta/ordenes">Mis órdenes</a>
+      </div>
+    ) : !order ? (
+      <p class="alert-error mt-4">No encontramos la orden indicada.</p>
+    ) : !isOwner ? (
+      <p class="alert-error mt-4">Esta orden no pertenece a tu cuenta.</p>
+    ) : order.status === 'pending' ? (
+      <div>
+        <p class="alert-info mt-4">
+          ⏳ Estamos procesando tu pago. Puede tardar unos segundos: esta página
+          consulta el estado real de la orden, así que puedes actualizarla.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <a
+            class="btn btn-primary"
+            href={`/checkout/retorno?external_reference=${order.id}`}>Actualizar estado</a>
+          <a class="btn btn-secondary" href="/cuenta/ordenes">Mis órdenes</a>
+        </div>
+      </div>
+    ) : order.status === 'paid' ? (
+      <div>
+        <p class="alert-ok mt-4">
+          ✅ ¡Pago confirmado! Registramos tu orden por {order.items.length} ítem(s).
+          Gracias por tu compra.
+        </p>
+        <a class="btn btn-primary mt-4" href="/cuenta/ordenes">Ver mis órdenes</a>
+      </div>
+    ) : (
+      <div>
+        <p class="alert-error mt-4">
+          El pago no se completó ({order.status === 'expired'
+            ? 'la orden expiró'
+            : order.status === 'cancelled'
+              ? 'fue cancelado'
+              : 'fue rechazado'}). Si reservamos stock, ya quedó liberado.
+        </p>
+        <a class="btn btn-primary mt-4" href="/carrito">Volver al carrito</a>
+      </div>
+    )}
+  </div>
+</Layout>
