@@ -3,9 +3,10 @@ import type { AuthUser } from '../features/auth/service';
 
 interface Props {
   user: AuthUser | null;
+  cartCount?: number;
 }
 
-const { user } = Astro.props;
+const { user, cartCount = 0 } = Astro.props;
 ---
 <header class="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur">
   <div
@@ -22,6 +23,14 @@ const { user } = Astro.props;
       )}
       {user?.role === 'admin' && (
         <a class="text-ink-soft underline-offset-4 hover:text-ink hover:underline" href="/admin">Admin</a>
+      )}
+      {user && (
+        <a
+          class="inline-flex items-center gap-1 text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+          href="/carrito"
+          title="Carrito">🛒 Carrito{cartCount > 0 && (
+            <span class="badge badge-brand">{cartCount}</span>
+          )}</a>
       )}
       {user && (
         <form action="/api/auth/logout" method="post" class="m-0">

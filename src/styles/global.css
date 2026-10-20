@@ -199,6 +199,58 @@
     font-size: 0.9375rem;
   }
 
+  /* ---------- Alerta informativa (procesando, avisos) ---------- */
+  .alert-info {
+    max-width: 48rem;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-info-50);
+    color: var(--color-info-600);
+    border: 1px solid var(--color-info-100);
+    border-radius: var(--radius-lg);
+    font-size: 0.9375rem;
+  }
+
+  /* ---------- Alerta de éxito (pago confirmado) ---------- */
+  .alert-ok {
+    max-width: 48rem;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-ok-50);
+    color: var(--color-ok-600);
+    border: 1px solid var(--color-ok-100);
+    border-radius: var(--radius-lg);
+    font-size: 0.9375rem;
+  }
+
+  /* ---------- Badges: contadores y estados de orden (header/historial) ---------- */
+  .badge {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+  .badge-brand {
+    background-color: var(--color-brand-100);
+    color: var(--color-brand-700);
+  }
+  .badge-ok {
+    background-color: var(--color-ok-100);
+    color: var(--color-ok-600);
+  }
+  .badge-info {
+    background-color: var(--color-info-100);
+    color: var(--color-info-600);
+  }
+  .badge-danger {
+    background-color: var(--color-danger-100);
+    color: var(--color-danger-700);
+  }
+  .badge-muted {
+    background-color: var(--color-subtle);
+    color: var(--color-ink-soft);
+  }
+
   /* ---------- Card: UNA familia para todo el sitio ---------- */
   .card {
     background-color: var(--color-surface);

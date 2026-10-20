@@ -20,7 +20,7 @@ const user = Astro.locals?.user ?? null;
     <title>{title}</title>
   </head>
   <body class="flex min-h-screen flex-col">
-    <Header user={user} />
+    <Header user={user} cartCount={Astro.locals?.cartCount ?? 0} />
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
       <slot />
     </main>

@@ -7,5 +7,7 @@ import { defineMiddleware } from 'astro:middleware';
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.user = (await context.session?.get('user')) ?? null;
+  const cart = (await context.session?.get('cart')) ?? [];
+  context.locals.cartCount = cart.reduce((total, item) => total + item.qty, 0);
   return next();
 });

@@ -7,8 +7,12 @@
 declare namespace App {
   interface Locals {
     user: import('./features/auth/service').AuthUser | null;
+    /** Total de ítems del carrito (para el contador del header). */
+    cartCount?: number;
   }
   interface SessionData {
     user: import('./features/auth/service').AuthUser;
+    /** Carrito del usuario: referencias al catálogo, precios SIEMPRE hidratados desde DB. */
+    cart?: import('./features/cart/model').CartItem[];
   }
 }
