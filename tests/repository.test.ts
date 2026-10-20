@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { createTestMongo, MongoMemoryServer } from './helpers/memory-server';
 import mongoose from 'mongoose';
 import { connectDB } from '../src/lib/db';
 import { findAll, findBySlug, upsertMany } from '../src/features/catalog/repository';
@@ -9,7 +9,7 @@ import { products } from '../scripts/seed-data';
 let mongod: MongoMemoryServer;
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
+  mongod = await createTestMongo();
   // Seed the global connection cache with the in-memory server BEFORE any
   // repository call, so the default env.MONGODB_URI is never dialed.
   await connectDB(mongod.getUri('ecommerce-test'));

@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { createTestMongo, MongoMemoryServer } from './helpers/memory-server';
 import mongoose from 'mongoose';
 import { connectDB } from '../src/lib/db';
 import { upsertMany } from '../src/features/catalog/repository';
@@ -15,7 +15,7 @@ let mongod: MongoMemoryServer;
 const product: Product = products[0]!;
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
+  mongod = await createTestMongo();
   await connectDB(mongod.getUri('ecommerce-test'));
 }, 120_000);
 

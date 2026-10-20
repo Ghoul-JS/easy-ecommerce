@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { createTestMongo, MongoMemoryServer } from './helpers/memory-server';
 import mongoose from 'mongoose';
 import { connectDB } from '../src/lib/db';
 import { UserModel } from '../src/features/auth/model';
@@ -7,7 +7,7 @@ import { UserModel } from '../src/features/auth/model';
 let mongod: MongoMemoryServer;
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
+  mongod = await createTestMongo();
   await connectDB(mongod.getUri('ecommerce-user-test'));
   await UserModel.init();
 }, 120_000);
