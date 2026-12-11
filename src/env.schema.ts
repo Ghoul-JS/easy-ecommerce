@@ -2,15 +2,26 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   MONGODB_URI: z.string().min(1),
-  // Token de Mercado Pago (privado, NUNCA exponer al cliente). Requerido:
-  // el fail-fast prefiere crashear al arrancar que descubrirlo en el primer pago.
-  MP_ACCESS_TOKEN: z.string().min(1),
-  // Secret para validar la firma HMAC de los webhooks (opcional en dev local
+  // Upstash Redis para sesiones en Vercel (opcional en dev local: usa fsLite).
+  UPSTASH_REDIS_REST_URL: z.url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+  // Pasarela de pagos activa: Wompi (Colombia) por defecto; Mercado Pago opcional.
+  PAYMENT_PROVIDER: z.enum(['wompi', 'mercadopago']).default('wompi'),
+  // Credenciales de Wompi (privadas salvo PUBLIC_KEY; se validan al iniciar checkout).
+  WOMPI_PUBLIC_KEY: z.string().min(1).optional(),
+  WOMPI_PRIVATE_KEY: z.string().min(1).optional(),
+  WOMPI_INTEGRITY_SECRET: z.string().min(1).optional(),
+  WOMPI_EVENTS_SECRET: z.string().min(1).optional(),
+  WOMPI_ENV: z.enum(['sandbox', 'production']).optional(),
+  // Token de Mercado Pago (privado, NUNCA exponer al cliente). Requerido solo
+  // si PAYMENT_PROVIDER=mercadopago (validado lazily en el gateway factory).
+  MP_ACCESS_TOKEN: z.string().min(1).optional(),
+  // Secret para validar la firma HMAC de los webhooks de MP (opcional en dev local
   // sin tunnel; recomendado en producción — ver spec amendment #31).
   MP_WEBHOOK_SECRET: z.string().min(1).optional(),
   // Costo de envío fijo en COP. Nunca se acepta del cliente: siempre server-side.
   SHIPPING_COST_COP: z.coerce.number().int().min(0).default(10_000),
-  // URL base pública para back_urls / notification_url de Mercado Pago.
+  // URL base pública para redirect-url / back_urls / webhooks de la pasarela.
   APP_URL: z.url().default('http://localhost:4321'),
 });
 
@@ -21,7 +32,11 @@ export type Env = z.infer<typeof envSchema>;
  * and by the fail-fast-env integration (dev server startup).
  */
 export function parseEnv(input: Record<string, string | undefined>): Env {
-  const parsed = envSchema.safeParse(input);
+  const normalized: Record<string, string | undefined> = {};
+  for (const [key, value] of Object.entries(input)) {
+    normalized[key] = value === '' ? undefined : value;
+  }
+  const parsed = envSchema.safeParse(normalized);
   if (!parsed.success) {
     const details = parsed.error.issues
       .map((issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`)

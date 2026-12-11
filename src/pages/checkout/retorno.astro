@@ -1,69 +1,216 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
 import { requireUser } from '../../features/auth/guards';
 import OrderStatusBadge from '../../features/orders/components/OrderStatusBadge.astro';
 import { findById } from '../../features/orders/repository';
+import { applyPaymentResult } from '../../features/orders/service';
+import { getDefaultGateway } from '../../features/payments';
+import { BRAND } from '../../lib/brand';
+import { formatCOP } from '../../lib/format';
 
 const user = Astro.locals?.user ?? null;
 const guard = requireUser(user);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
 
-// MP vuelve a back_urls con ?external_reference=<orderId> entre otros params.
-// La fuente de verdad es NUESTRA base (query params falsificables — design D7).
-const orderId = Astro.url.searchParams.get('external_reference');
-const order = orderId ? await findById(orderId) : null;
-const isOwner = order !== null && order.userId === user!.id;
----
-<Layout title="Estado del pago — ecommerce-easy">
-  <div class="card max-w-lg p-6">
-    <div class="flex items-center justify-between gap-3">
-      <h1 class="text-2xl">Estado del pago</h1>
-      {order && isOwner && <OrderStatusBadge status={order.status} />}
-    </div>
+// Soportamos tanto ?external_reference=<orderId> (Mercado Pago) como
+// ?id=<transactionId> (Wompi). La fuente de verdad sigue siendo NUESTRA base
+// o la consulta server-to-server a la pasarela — nunca los query params solos.
+const externalRef = Astro.url?.searchParams.get('external_reference') ?? null;
+const wompiTxId = Astro.url?.searchParams.get('id') ?? null;
 
-    {!orderId ? (
-      <div>
-        <p class="alert-info mt-4">
-          No recibimos la referencia de la orden. Revisa el estado en tu historial:
-        </p>
-        <a class="btn btn-secondary mt-4" href="/cuenta/ordenes">Mis órdenes</a>
-      </div>
-    ) : !order ? (
-      <p class="alert-error mt-4">No encontramos la orden indicada.</p>
-    ) : !isOwner ? (
-      <p class="alert-error mt-4">Esta orden no pertenece a tu cuenta.</p>
-    ) : order.status === 'pending' ? (
-      <div>
-        <p class="alert-info mt-4">
-          ⏳ Estamos procesando tu pago. Puede tardar unos segundos: esta página
-          consulta el estado real de la orden, así que puedes actualizarla.
-        </p>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <a
-            class="btn btn-primary"
-            href={`/checkout/retorno?external_reference=${order.id}`}>Actualizar estado</a>
-          <a class="btn btn-secondary" href="/cuenta/ordenes">Mis órdenes</a>
+let orderId: string | null = externalRef;
+let order = orderId ? await findById(orderId) : null;
+
+if (!orderId && wompiTxId) {
+  try {
+    const payment = await getDefaultGateway().getPayment(wompiTxId);
+    if (payment.orderId) {
+      orderId = payment.orderId;
+      order = await findById(orderId);
+      if (
+        order &&
+        order.userId === user!.id &&
+        order.status === 'pending' &&
+        payment.status !== 'pending'
+      ) {
+        await applyPaymentResult(payment);
+        order = await findById(orderId);
+      }
+    }
+  } catch (error) {
+    console.error('[checkout/retorno] error consultando transacción en pasarela:', error);
+  }
+}
+
+const isOwner = order !== null && order.userId === user!.id;
+const validOrder = order && isOwner ? order : null;
+const validSubtotal = validOrder
+  ? Math.max(0, validOrder.total - validOrder.shippingCost)
+  : 0;
+const refreshHref =
+  !externalRef && wompiTxId
+    ? `/checkout/retorno?id=${encodeURIComponent(wompiTxId)}`
+    : validOrder
+      ? `/checkout/retorno?external_reference=${encodeURIComponent(validOrder.id)}`
+      : '/checkout/retorno';
+---
+
+<Layout title={`Estado del pago — ${BRAND.name}`}>
+  <div class="mx-auto max-w-xl py-4 sm:py-8">
+    <div class="card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+        <div>
+          <p class="section-kicker">Checkout</p>
+          <h1 class="font-display mt-1 text-3xl text-ink">Estado del pago</h1>
         </div>
+        {validOrder && <OrderStatusBadge status={validOrder.status} />}
       </div>
-    ) : order.status === 'paid' ? (
-      <div>
-        <p class="alert-ok mt-4">
-          ✅ ¡Pago confirmado! Registramos tu orden por {order.items.length} ítem(s).
-          Gracias por tu compra.
-        </p>
-        <a class="btn btn-primary mt-4" href="/cuenta/ordenes">Ver mis órdenes</a>
-      </div>
-    ) : (
-      <div>
-        <p class="alert-error mt-4">
-          El pago no se completó ({order.status === 'expired'
-            ? 'la orden expiró'
-            : order.status === 'cancelled'
-              ? 'fue cancelado'
-              : 'fue rechazado'}). Si reservamos stock, ya quedó liberado.
-        </p>
-        <a class="btn btn-primary mt-4" href="/carrito">Volver al carrito</a>
-      </div>
-    )}
+
+      {!orderId ? (
+        <div class="mt-6">
+          <div class="alert-info flex items-start gap-3">
+            <Icon name="alert-triangle" size={19} class="mt-0.5 shrink-0" />
+            <p>
+              No recibimos la referencia de la orden. Revisá el estado en tu historial de compras.
+            </p>
+          </div>
+          <div class="mt-6">
+            <a class="btn btn-secondary" href="/cuenta/ordenes">
+              Mis órdenes
+              <Icon name="arrow-right" size={16} />
+            </a>
+          </div>
+        </div>
+      ) : !order ? (
+        <div class="mt-6">
+          <div class="alert-error flex items-start gap-3">
+            <Icon name="x-circle" size={19} class="mt-0.5 shrink-0" />
+            <p>No encontramos la orden indicada.</p>
+          </div>
+          <div class="mt-6">
+            <a class="btn btn-secondary" href="/cuenta/ordenes">Ver mis órdenes</a>
+          </div>
+        </div>
+      ) : !isOwner ? (
+        <div class="mt-6">
+          <div class="alert-error flex items-start gap-3">
+            <Icon name="x-circle" size={19} class="mt-0.5 shrink-0" />
+            <p>Esta orden no pertenece a tu cuenta.</p>
+          </div>
+          <div class="mt-6">
+            <a class="btn btn-secondary" href="/cuenta/ordenes">Ir a mis órdenes</a>
+          </div>
+        </div>
+      ) : order.status === 'pending' ? (
+        <div class="mt-6">
+          <div class="alert-info flex items-start gap-3">
+            <Icon name="clock" size={20} class="mt-0.5 shrink-0" />
+            <div>
+              <p class="font-medium">Estamos procesando tu pago</p>
+              <p class="mt-1 text-sm">
+                Puede tardar unos segundos: esta página consulta el estado real de tu orden, así que podés actualizarla cuando quieras.
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              class="btn btn-primary"
+              href={refreshHref}
+            >
+              Actualizar estado
+            </a>
+            <a class="btn btn-secondary" href="/cuenta/ordenes">Mis órdenes</a>
+          </div>
+        </div>
+      ) : order.status === 'paid' ? (
+        <div class="mt-6">
+          <div class="alert-ok flex items-start gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ok-600 text-surface">
+              <Icon name="check" size={14} />
+            </span>
+            <div>
+              <p class="font-semibold">¡Pago confirmado!</p>
+              <p class="mt-1 text-sm">
+                Registramos tu orden por {order.items.length} {order.items.length === 1 ? 'ítem' : 'ítems'}. ¡Gracias por tu compra!
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a class="btn btn-primary" href="/cuenta/ordenes">
+              Ver mis órdenes
+              <Icon name="arrow-right" size={16} />
+            </a>
+            <a class="btn btn-secondary" href="/">Seguir comprando</a>
+          </div>
+        </div>
+      ) : (
+        <div class="mt-6">
+          <div class="alert-error flex items-start gap-3">
+            <Icon name="x-circle" size={20} class="mt-0.5 shrink-0" />
+            <div>
+              <p class="font-semibold">No pudimos completar el pago</p>
+              <p class="mt-1 text-sm">
+                El pago no se completó ({order.status === 'expired'
+                  ? 'la orden expiró'
+                  : order.status === 'cancelled'
+                    ? 'fue cancelado'
+                    : 'fue rechazado'}). Si reservamos stock, ya quedó liberado. Intentá de nuevo desde tu carrito.
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a class="btn btn-primary" href="/carrito">
+              Volver al carrito
+              <Icon name="arrow-right" size={16} />
+            </a>
+            <a class="btn btn-secondary" href="/cuenta/ordenes">Mis órdenes</a>
+          </div>
+        </div>
+      )}
+
+      {/* Resumen compacto de la orden cuando pertenece al usuario */}
+      {validOrder && (
+        <section class="mt-8 rounded-[var(--radius-btn)] border border-line bg-subtle/50 p-5">
+          <div class="flex items-center justify-between gap-3 border-b border-line pb-3">
+            <h2 class="text-sm font-semibold text-ink">Resumen de tu orden</h2>
+            <span class="font-mono text-xs text-ink-mute">
+              #{validOrder.id.slice(-8).toUpperCase()}
+            </span>
+          </div>
+
+          <ul class="divide-y divide-line/80 py-1 text-sm">
+            {validOrder.items.map((item) => (
+              <li class="flex items-center justify-between gap-3 py-2.5">
+                <div class="min-w-0">
+                  <p class="truncate font-medium text-ink">{item.name}</p>
+                  <p class="price text-xs text-ink-mute">
+                    {item.qty} × {formatCOP(item.unitPrice)}
+                  </p>
+                </div>
+                <span class="price shrink-0 font-medium text-ink">
+                  {formatCOP(item.unitPrice * item.qty)}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <dl class="mt-2 space-y-1.5 border-t border-line pt-3 text-sm">
+            <div class="flex justify-between text-ink-soft">
+              <dt>Subtotal</dt>
+              <dd class="price">{formatCOP(validSubtotal)}</dd>
+            </div>
+            <div class="flex justify-between text-ink-soft">
+              <dt>Envío estándar</dt>
+              <dd class="price">{formatCOP(validOrder.shippingCost)}</dd>
+            </div>
+            <div class="flex justify-between pt-1.5 text-base font-semibold text-ink">
+              <dt>Total</dt>
+              <dd class="price">{formatCOP(validOrder.total)}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+    </div>
   </div>
 </Layout>

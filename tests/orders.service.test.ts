@@ -35,6 +35,7 @@ const line: CartLine = {
   name: product.name,
   unitPrice: product.price,
   image: product.image,
+  stock: product.stock,
 };
 
 beforeAll(async () => {

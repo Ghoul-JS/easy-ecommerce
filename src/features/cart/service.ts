@@ -64,6 +64,7 @@ export async function getDetailedCart(session: CartSession): Promise<DetailedCar
         name: product.name,
         unitPrice: product.price,
         image: product.image,
+        stock: product.stock,
       });
     }
   }

@@ -25,14 +25,16 @@ export const POST: APIRoute = async ({ request, url }) => {
   }
 
   const search = url.searchParams;
+  const bodyNestedId =
+    body.data && typeof body.data === 'object' && (body.data as { id?: unknown }).id != null
+      ? String((body.data as { id?: unknown }).id)
+      : undefined;
   const dataId =
-    (body['data.id'] as string | undefined) ??
-    (body.data && typeof body.data === 'object'
-      ? String((body.data as { id?: unknown }).id ?? '')
-      : '') ??
-    search.get('data.id') ??
+    (body['data.id'] as string | undefined) ||
+    bodyNestedId ||
+    search.get('data.id') ||
     '';
-  const type = (body.type as string | undefined) ?? search.get('type') ?? '';
+  const type = (body.type as string | undefined) || search.get('type') || '';
 
   // Firma: obligatoria cuando hay secret configurado (producción/sandbox).
   if (env.MP_WEBHOOK_SECRET) {

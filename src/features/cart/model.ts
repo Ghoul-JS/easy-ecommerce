@@ -17,6 +17,7 @@ export interface CartLine {
   name: string;
   unitPrice: number;
   image: string;
+  stock: number;
 }
 
 /**

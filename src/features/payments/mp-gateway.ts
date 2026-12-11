@@ -68,7 +68,10 @@ export function createMpGateway(config: {
   };
 }
 
-/** Gateway por defecto para las rutas API (env garantizado por fail-fast). */
+/** Gateway de Mercado Pago para rutas legacy/específicas de MP. */
 export function defaultGateway(): PaymentsGateway {
+  if (!env.MP_ACCESS_TOKEN) {
+    throw new Error('Falta configurar MP_ACCESS_TOKEN en .env');
+  }
   return createMpGateway({ accessToken: env.MP_ACCESS_TOKEN, appUrl: env.APP_URL });
 }
