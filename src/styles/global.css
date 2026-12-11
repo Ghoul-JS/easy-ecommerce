@@ -1,91 +1,95 @@
 /*
- * Sistema de diseño — Tailwind CSS v4 (CSS-first).
- *
- * En v4 NO existe tailwind.config.js: los tokens viven en @theme y se
- * convierten en variables CSS en :root. Los namespaces definen qué
- * utilidades generan (--color-* → bg-/text-/border-, --shadow-* → shadow-…,
- * --radius-* → rounded-…). Las variables sin namespace (ej. --control-*)
- * solo existen como CSS vars para usar desde nuestro CSS.
- *
- * Basado en la skill saas-product-ui-system (references/design-tokens.css),
- * anclado a la marca existente del proyecto (#1a56db = brand-600).
+ * Sistema de diseño Editorial Minimalista (NÓMADE) — Tailwind CSS v4 (CSS-first).
  */
 @import "tailwindcss";
 
 @theme {
-  /* ---------- Tipografía (sin webfonts externas: sin red, sin FOUT) ---------- */
-  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
-    Arial, sans-serif;
+  /* ---------- Tipografía ---------- */
+  --font-sans: "Plus Jakarta Sans", Inter, "Segoe UI", system-ui, -apple-system,
+    sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
 
-  /* ---------- Marca: escala azul anclada en #1a56db (brand-600) ---------- */
-  --color-brand-50: hsl(221 100% 97%);
-  --color-brand-100: hsl(222 95% 93%);
-  --color-brand-200: hsl(222 90% 86%);
-  --color-brand-300: hsl(222 85% 76%);
-  --color-brand-400: hsl(222 82% 64%);
-  --color-brand-500: hsl(221 79% 55%);
-  --color-brand-600: hsl(221 79% 48%); /* ≈ #1a56db — el azul original */
-  --color-brand-700: hsl(222 72% 40%);
-  --color-brand-800: hsl(223 66% 33%);
-  --color-brand-900: hsl(224 60% 26%);
+  /* ---------- Superficies cálidas neutras ---------- */
+  --color-canvas: #faf9f7;
+  --color-surface: #ffffff;
+  --color-subtle: #f3f1ed;
+  --color-inset: #eae6df;
+  --color-line: #e6e2da;
+  --color-line-strong: #cfc9be;
 
-  /* ---------- Superficies neutras (light-first retail) ---------- */
-  --color-canvas: hsl(220 23% 98%);
-  --color-surface: hsl(0 0% 100%);
-  --color-subtle: hsl(220 18% 96%);
-  --color-inset: hsl(220 18% 94%);
-  --color-line: hsl(220 16% 90%);
-  --color-line-strong: hsl(220 14% 82%);
+  /* ---------- Tinta ---------- */
+  --color-ink: #181715;
+  --color-ink-soft: #57534e;
+  --color-ink-mute: #78716c;
 
-  /* ---------- Texto ---------- */
-  --color-ink: hsl(224 28% 14%);
-  --color-ink-soft: hsl(220 12% 37%);
-  --color-ink-mute: hsl(220 10% 50%);
+  /* ---------- Marca: carbón editorial anclado en #181715 ---------- */
+  --color-brand-50: #f3f1ed;
+  --color-brand-100: #e6e2da;
+  --color-brand-200: #cfc9be;
+  --color-brand-300: #a8a29e;
+  --color-brand-400: #78716c;
+  --color-brand-500: #3f3d39;
+  --color-brand-600: #181715;
+  --color-brand-700: #2c2a27;
+  --color-brand-800: #1f1e1b;
+  --color-brand-900: #121110;
 
-  /* ---------- Colores semánticos (solo para estado/valor) ---------- */
-  --color-ok-50: hsl(145 64% 96%);
-  --color-ok-100: hsl(145 58% 90%);
-  --color-ok-500: hsl(142 71% 45%);
-  --color-ok-600: hsl(142 72% 35%);
+  /* ---------- Acento cálido terracota ---------- */
+  --color-accent-50: #fbf4ef;
+  --color-accent-100: #f4e3d6;
+  --color-accent-500: #b36e4a;
+  --color-accent-600: #9a5b3a;
+  --color-accent-700: #7c472c;
 
-  --color-warn-50: hsl(48 100% 96%);
-  --color-warn-100: hsl(48 96% 89%);
-  --color-warn-500: hsl(38 92% 50%);
-  --color-warn-600: hsl(32 95% 44%);
+  /* ---------- Colores semánticos desaturados ---------- */
+  --color-ok-50: #ecf7f1;
+  --color-ok-100: #d4eee0;
+  --color-ok-500: #2e8b63;
+  --color-ok-600: #1e6b4b;
 
-  --color-danger-50: hsl(0 86% 97%);
-  --color-danger-100: hsl(0 93% 94%);
-  --color-danger-200: hsl(0 92% 89%);
-  --color-danger-500: hsl(0 84% 60%);
-  --color-danger-600: hsl(0 72% 51%);
-  --color-danger-700: hsl(0 66% 44%);
+  --color-warn-50: #fdf6e9;
+  --color-warn-100: #f9e6c4;
+  --color-warn-500: #c98a2b;
+  --color-warn-600: #9a6315;
 
-  --color-info-50: hsl(199 100% 96%);
-  --color-info-100: hsl(198 100% 90%);
-  --color-info-500: hsl(199 89% 48%);
-  --color-info-600: hsl(201 96% 40%);
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fde2e1;
+  --color-danger-200: #fbc6c4;
+  --color-danger-500: #d93b30;
+  --color-danger-600: #b42318;
+  --color-danger-700: #912018;
+
+  --color-info-50: #eff6ff;
+  --color-info-100: #dcebfe;
+  --color-info-500: #3b76b8;
+  --color-info-600: #1d4e89;
 
   /* ---------- Sombras y radios ---------- */
-  --shadow-soft: 0 1px 2px hsla(224 30% 10% / 0.06),
-    0 8px 20px hsla(224 30% 10% / 0.04);
-  --shadow-medium: 0 2px 6px hsla(224 30% 10% / 0.08),
-    0 12px 28px hsla(224 30% 10% / 0.06);
-  --radius-card: 0.875rem;
+  --shadow-soft: 0 1px 2px rgba(24, 23, 21, 0.04),
+    0 6px 16px rgba(24, 23, 21, 0.03);
+  --shadow-medium: 0 2px 6px rgba(24, 23, 21, 0.06),
+    0 14px 32px rgba(24, 23, 21, 0.06);
+  --radius-card: 0.75rem;
+  --radius-btn: 0.5rem;
 
-  /* ---------- Controles y foco (sin namespace: solo vars) ---------- */
+  /* ---------- Controles y foco ---------- */
   --control-md: 2.5rem;
-  --focus-ring: hsla(221 79% 48% / 0.30);
+  --focus-ring: 2px solid #181715;
+  --focus-shadow: rgba(24, 23, 21, 0.14);
 }
 
 @layer base {
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
   }
 
   body {
+    font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -99,25 +103,29 @@
     letter-spacing: -0.015em;
   }
 
-  /* A11y: aunque una hoja de estilos se coma los defaults, el foco visible
-     nunca desaparece (WCAG 2.4.7). */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-brand-500);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* ---------- Botones: una familia, tres intenciones ---------- */
+  /* ---------- Botones ---------- */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: var(--control-md);
-    padding: 0.625rem 1rem;
+    padding: 0.625rem 1.125rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-btn);
     font-family: inherit;
     font-size: 0.875rem;
     font-weight: 500;
@@ -128,25 +136,41 @@
       background-color 0.15s ease,
       border-color 0.15s ease,
       color 0.15s ease,
-      box-shadow 0.15s ease;
+      box-shadow 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .btn-primary {
     background-color: var(--color-brand-600);
-    color: hsl(0 0% 100%);
+    color: var(--color-canvas);
     box-shadow: var(--shadow-soft);
   }
-  .btn-primary:hover {
+  .btn-primary:hover:not(:disabled) {
     background-color: var(--color-brand-700);
   }
 
   .btn-secondary {
     background-color: var(--color-surface);
     color: var(--color-ink);
-    border-color: var(--color-line);
+    border-color: var(--color-line-strong);
   }
-  .btn-secondary:hover {
+  .btn-secondary:hover:not(:disabled) {
     background-color: var(--color-subtle);
+    border-color: var(--color-ink-mute);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-ink-soft);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-subtle);
+    color: var(--color-ink);
   }
 
   .btn-danger {
@@ -154,13 +178,14 @@
     color: var(--color-danger-600);
     border-color: var(--color-danger-200);
   }
-  .btn-danger:hover {
+  .btn-danger:hover:not(:disabled) {
     background-color: var(--color-danger-50);
+    border-color: var(--color-danger-500);
   }
 
   .btn-sm {
     min-height: 2rem;
-    padding: 0.25rem 0.625rem;
+    padding: 0.375rem 0.75rem;
     font-size: 0.8125rem;
   }
 
@@ -172,7 +197,7 @@
     background-color: var(--color-surface);
     color: var(--color-ink);
     border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-btn);
     /* 16px evita el zoom automático de iOS al enfocar (a11y) */
     font-size: 1rem;
     transition:
@@ -181,77 +206,87 @@
   }
   .field:focus {
     outline: none;
-    border-color: var(--color-brand-500);
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px var(--focus-shadow);
   }
   .field::placeholder {
     color: var(--color-ink-mute);
   }
 
-  /* ---------- Alerta de error (roles: alert en el markup) ---------- */
+  /* ---------- Alertas ---------- */
   .alert-error {
     max-width: 48rem;
-    padding: 0.625rem 0.875rem;
+    padding: 0.75rem 1rem;
     background-color: var(--color-danger-50);
     color: var(--color-danger-700);
-    border: 1px solid var(--color-danger-100);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-danger-200);
+    border-radius: var(--radius-btn);
     font-size: 0.9375rem;
   }
 
-  /* ---------- Alerta informativa (procesando, avisos) ---------- */
   .alert-info {
     max-width: 48rem;
-    padding: 0.625rem 0.875rem;
+    padding: 0.75rem 1rem;
     background-color: var(--color-info-50);
     color: var(--color-info-600);
     border: 1px solid var(--color-info-100);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-btn);
     font-size: 0.9375rem;
   }
 
-  /* ---------- Alerta de éxito (pago confirmado) ---------- */
   .alert-ok {
     max-width: 48rem;
-    padding: 0.625rem 0.875rem;
+    padding: 0.75rem 1rem;
     background-color: var(--color-ok-50);
     color: var(--color-ok-600);
     border: 1px solid var(--color-ok-100);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-btn);
     font-size: 0.9375rem;
   }
 
-  /* ---------- Badges: contadores y estados de orden (header/historial) ---------- */
+  /* ---------- Badges ---------- */
   .badge {
-    display: inline-block;
-    padding: 0.125rem 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.625rem;
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.25rem;
+    white-space: nowrap;
   }
   .badge-brand {
-    background-color: var(--color-brand-100);
-    color: var(--color-brand-700);
+    background-color: var(--color-brand-600);
+    color: var(--color-canvas);
   }
   .badge-ok {
-    background-color: var(--color-ok-100);
+    background-color: var(--color-ok-50);
     color: var(--color-ok-600);
+    border: 1px solid var(--color-ok-100);
+  }
+  .badge-warn {
+    background-color: var(--color-warn-50);
+    color: var(--color-warn-600);
+    border: 1px solid var(--color-warn-100);
   }
   .badge-info {
-    background-color: var(--color-info-100);
+    background-color: var(--color-info-50);
     color: var(--color-info-600);
+    border: 1px solid var(--color-info-100);
   }
   .badge-danger {
-    background-color: var(--color-danger-100);
+    background-color: var(--color-danger-50);
     color: var(--color-danger-700);
+    border: 1px solid var(--color-danger-200);
   }
   .badge-muted {
     background-color: var(--color-subtle);
     color: var(--color-ink-soft);
+    border: 1px solid var(--color-line);
   }
 
-  /* ---------- Card: UNA familia para todo el sitio ---------- */
+  /* ---------- Card ---------- */
   .card {
     background-color: var(--color-surface);
     border: 1px solid var(--color-line);
@@ -260,17 +295,32 @@
     overflow: hidden;
   }
 
-  /* ---------- Grilla auto-fit del catálogo (mobile-first) ---------- */
-  .auto-grid {
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(18rem, 100%), 1fr)
-    );
+  /* ---------- Precios con dígitos tabulares ---------- */
+  .price {
+    font-variant-numeric: tabular-nums;
   }
 
-  /* ---------- Stack de formularios (grupos label+campo apilados) ---------- */
+  /* ---------- Kicker editorial ---------- */
+  .section-kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-mute);
+  }
+
+  /* ---------- Stepper de cantidad ---------- */
+  .qty-input {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .qty-input::-webkit-inner-spin-button,
+  .qty-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* ---------- Stack de formularios ---------- */
   .stack {
     display: flex;
     flex-direction: column;
@@ -285,15 +335,18 @@
     color: var(--color-ink);
   }
 
-  /* ---------- Links dentro de copy (los del nav usan utilidades) ---------- */
+  /* ---------- Links en copy ---------- */
   .link {
-    color: var(--color-brand-700);
+    color: var(--color-ink);
     font-weight: 500;
-    text-decoration: none;
-    text-underline-offset: 0.2em;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.15s ease, color 0.15s ease;
   }
   .link:hover {
-    text-decoration: underline;
+    color: var(--color-accent-600);
+    text-decoration-color: var(--color-accent-600);
   }
 
   /* ---------- Tabla operativa (admin) ---------- */
@@ -303,21 +356,69 @@
     font-size: 0.875rem;
   }
   .data-table th {
-    padding: 0.625rem 0.75rem;
+    padding: 0.75rem 1rem;
     text-align: left;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--color-ink-soft);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-mute);
     background-color: var(--color-subtle);
     border-bottom: 1px solid var(--color-line);
   }
   .data-table td {
-    padding: 0.625rem 0.75rem;
+    padding: 0.875rem 1rem;
     border-bottom: 1px solid var(--color-line);
+    vertical-align: middle;
   }
   .data-table tbody tr:last-child td {
     border-bottom: none;
   }
   .data-table tbody tr:hover {
     background-color: var(--color-subtle);
+  }
+
+  /* ---------- Modal de galería / subida de imágenes ---------- */
+  dialog.media-dialog {
+    margin: auto;
+    padding: 0;
+    width: min(calc(100vw - 2rem), 52rem);
+    max-width: 100%;
+    max-height: min(calc(100dvh - 2rem), 46rem);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-medium);
+    overflow: hidden;
+  }
+
+  dialog.media-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: media-dialog-in 0.16s ease-out;
+  }
+
+  dialog.media-dialog::backdrop {
+    background-color: rgba(24, 23, 21, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  @keyframes media-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.media-dialog[open] {
+      animation: none;
+    }
   }
 }

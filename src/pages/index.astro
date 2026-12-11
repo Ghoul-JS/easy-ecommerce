@@ -2,21 +2,227 @@
 import { findAll } from '../features/catalog/repository';
 import ProductCard from '../features/catalog/components/ProductCard.astro';
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { BRAND, getShippingLabel } from '../lib/brand';
 
-const products = await findAll();
+const allProducts = await findAll();
+const shippingLabel = getShippingLabel();
+
+const params = Astro.url?.searchParams;
+const query = (params?.get('q') ?? '').trim();
+const sortParam = params?.get('sort') ?? 'name';
+const sort =
+  sortParam === 'price_asc' || sortParam === 'price_desc' ? sortParam : 'name';
+const inStockOnly = params?.get('inStock') === '1';
+
+const hasActiveFilters = Boolean(query) || sort !== 'name' || inStockOnly;
+
+const normalizedQuery = query.toLocaleLowerCase('es');
+const filteredProducts = allProducts
+  .filter((product) => {
+    if (inStockOnly && product.stock <= 0) return false;
+    if (normalizedQuery) {
+      const inName = product.name.toLocaleLowerCase('es').includes(normalizedQuery);
+      const inDesc = product.description.toLocaleLowerCase('es').includes(normalizedQuery);
+      if (!inName && !inDesc) return false;
+    }
+    return true;
+  })
+  .sort((a, b) => {
+    if (sort === 'price_asc') return a.price - b.price;
+    if (sort === 'price_desc') return b.price - a.price;
+    return a.name.localeCompare(b.name, 'es');
+  });
+
+const resultCountLabel =
+  filteredProducts.length === 1
+    ? '1 producto'
+    : `${filteredProducts.length} productos`;
 ---
-<Layout title="ecommerce-easy — Catálogo">
-  <div class="mb-8">
-    <h1 class="text-3xl sm:text-4xl">Catálogo</h1>
-    <p class="mt-2 text-ink-soft">Explorá los productos disponibles.</p>
-  </div>
-  {products.length === 0 ? (
-    <div class="card p-8 text-center text-ink-soft">
-      No hay productos disponibles todavía. ¡Volvé pronto!
+
+<Layout title={`${BRAND.name} — ${BRAND.tagline}`} fullBleed={true}>
+  {/* Hero editorial asimétrico */}
+  <section class="border-b border-line bg-canvas">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-6">
+          <p class="section-kicker">Colección Esencial</p>
+          <h1 class="font-display mt-4 text-4xl leading-[1.06] text-ink sm:text-5xl lg:text-6xl">
+            Básicos pensados para todos los días.
+          </h1>
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
+            Prendas urbanas de cortes limpios, telas nobles y paleta neutra.
+            Diseñadas para combinar sin esfuerzo y acompañarte temporada tras temporada.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#catalogo" class="btn btn-primary px-6 py-3 text-sm">
+              Explorar colección
+              <Icon name="arrow-right" size={16} />
+            </a>
+            <span class="text-xs text-ink-mute">
+              Envío estándar {shippingLabel} · Pago seguro
+            </span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="overflow-hidden rounded-[var(--radius-card)] border border-line bg-subtle shadow-soft">
+            <img
+              src="/img/hero-editorial.jpg"
+              alt={`Editorial ${BRAND.name} — básicos urbanos`}
+              class="aspect-[4/3] w-full object-cover"
+              loading="eager"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Franja de confianza compacta */}
+      <div class="mt-12 grid gap-6 border-t border-line pt-8 sm:grid-cols-3">
+        <div class="flex items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-subtle text-ink">
+            <Icon name="sparkles" size={18} />
+          </span>
+          <div>
+            <p class="text-sm font-medium text-ink">Materiales seleccionados</p>
+            <p class="mt-0.5 text-xs text-ink-mute">
+              Algodón peinado, mezclilla resistente y terminaciones prolijas.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-subtle text-ink">
+            <Icon name="truck" size={18} />
+          </span>
+          <div>
+            <p class="text-sm font-medium text-ink">Envío estándar {shippingLabel}</p>
+            <p class="mt-0.5 text-xs text-ink-mute">
+              Tarifa fija transparente a todo el país, sin sorpresas al pagar.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-subtle text-ink">
+            <Icon name="lock" size={18} />
+          </span>
+          <div>
+            <p class="text-sm font-medium text-ink">Pago protegido con Wompi</p>
+            <p class="mt-0.5 text-xs text-ink-mute">
+              Nequi, Bancolombia, PSE y tarjetas con confirmación de stock en tiempo real.
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
-  ) : (
-    <div class="auto-grid">
-      {products.map((product) => <ProductCard product={product} />)}
+  </section>
+
+  {/* Catálogo */}
+  <section id="catalogo" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="section-kicker">Catálogo</p>
+        <h2 class="font-display mt-2 text-3xl text-ink sm:text-4xl">
+          Todas las prendas
+        </h2>
+      </div>
+      {allProducts.length > 0 && (
+        <p class="text-sm text-ink-mute">{resultCountLabel}</p>
+      )}
     </div>
-  )}
+
+    {allProducts.length > 0 && (
+      <form
+        action="/#catalogo"
+        method="get"
+        class="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-soft"
+      >
+        <div class="grid gap-3 md:grid-cols-[1fr_13rem_auto_auto] md:items-center">
+          <div class="relative">
+            <label for="catalog-q" class="sr-only">Buscar prendas</label>
+            <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-mute">
+              <Icon name="search" size={16} />
+            </span>
+            <input
+              id="catalog-q"
+              type="search"
+              name="q"
+              value={query}
+              placeholder="Buscar prendas..."
+              class="field pl-9"
+            />
+          </div>
+
+          <div>
+            <label for="catalog-sort" class="sr-only">Ordenar por</label>
+            <select id="catalog-sort" name="sort" class="field">
+              <option value="name" selected={sort === 'name'}>
+                Nombre (A–Z)
+              </option>
+              <option value="price_asc" selected={sort === 'price_asc'}>
+                Menor precio
+              </option>
+              <option value="price_desc" selected={sort === 'price_desc'}>
+                Mayor precio
+              </option>
+            </select>
+          </div>
+
+          <label class="inline-flex cursor-pointer items-center gap-2 px-1 text-sm text-ink-soft select-none">
+            <input
+              type="checkbox"
+              name="inStock"
+              value="1"
+              checked={inStockOnly}
+              class="h-4 w-4 rounded border-line-strong accent-ink"
+            />
+            <span>Solo con stock</span>
+          </label>
+
+          <div class="flex items-center gap-2">
+            <button type="submit" class="btn btn-primary btn-sm flex-1 md:flex-none">
+              <Icon name="sliders" size={15} />
+              Aplicar
+            </button>
+            {hasActiveFilters && (
+              <a href="/#catalogo" class="btn btn-ghost btn-sm">
+                Limpiar
+              </a>
+            )}
+          </div>
+        </div>
+      </form>
+    )}
+
+    {allProducts.length === 0 ? (
+      <div class="card mt-8 p-12 text-center">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-subtle text-ink-soft">
+          <Icon name="package" size={22} />
+        </span>
+        <p class="mt-4 text-base text-ink-soft">
+          No hay productos disponibles todavía. ¡Volvé pronto!
+        </p>
+      </div>
+    ) : filteredProducts.length === 0 ? (
+      <div class="card mt-8 p-12 text-center">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-subtle text-ink-soft">
+          <Icon name="search" size={22} />
+        </span>
+        <p class="mt-4 text-base font-medium text-ink">
+          No encontramos prendas con esos filtros.
+        </p>
+        <p class="mt-1 text-sm text-ink-mute">
+          Probá con otra palabra clave o quitá los filtros activos.
+        </p>
+        <a href="/#catalogo" class="btn btn-secondary mt-5">
+          Limpiar filtros
+        </a>
+      </div>
+    ) : (
+      <div class="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {filteredProducts.map((product) => <ProductCard product={product} />)}
+      </div>
+    )}
+  </section>
 </Layout>

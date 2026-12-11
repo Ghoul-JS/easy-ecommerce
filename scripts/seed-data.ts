@@ -7,7 +7,7 @@ export const products: Product[] = [
     description: 'Remera de algodón 100%, corte relajado, tallas S a XL.',
     price: 29900,
     stock: 50,
-    image: '/img/remera-basica-blanca.svg',
+    image: '/img/remera-basica-blanca.jpg',
   },
   {
     slug: 'remera-basica-negra',
@@ -15,7 +15,7 @@ export const products: Product[] = [
     description: 'Remera de algodón 100%, corte relajado, tallas S a XL.',
     price: 29900,
     stock: 45,
-    image: '/img/remera-basica-negra.svg',
+    image: '/img/remera-basica-negra.jpg',
   },
   {
     slug: 'jean-clasico-azul',
@@ -23,7 +23,7 @@ export const products: Product[] = [
     description: 'Jean de mezclilla con corte clásico y tiro medio.',
     price: 89900,
     stock: 30,
-    image: '/img/jean-clasico-azul.svg',
+    image: '/img/jean-clasico-azul.jpg',
   },
   {
     slug: 'zapatillas-casual',
@@ -31,7 +31,7 @@ export const products: Product[] = [
     description: 'Zapatillas de lona, suela antideslizante, tallas 36 a 43.',
     price: 119900,
     stock: 20,
-    image: '/img/zapatillas-casual.svg',
+    image: '/img/zapatillas-casual.jpg',
   },
   {
     slug: 'buzo-hoodie-gris',
@@ -39,7 +39,7 @@ export const products: Product[] = [
     description: 'Buzo con capucha, interior afelpado, unisex.',
     price: 79900,
     stock: 25,
-    image: '/img/buzo-hoodie-gris.svg',
+    image: '/img/buzo-hoodie-gris.jpg',
   },
   {
     slug: 'gorra-bordada',
@@ -47,6 +47,6 @@ export const products: Product[] = [
     description: 'Gorra ajustable con logo bordado, visera curva.',
     price: 39900,
     stock: 60,
-    image: '/img/gorra-bordada.svg',
+    image: '/img/gorra-bordada.jpg',
   },
 ];

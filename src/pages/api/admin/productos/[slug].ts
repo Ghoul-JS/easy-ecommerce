@@ -29,7 +29,7 @@ export const POST: APIRoute = async ({ request, params, locals, redirect }) => {
   const parsed = productInputSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) {
     return redirect(
-      `/admin/productos?error=${encodeURIComponent(productFormError(parsed.error.issues))}`,
+      `/admin/productos/${encodeURIComponent(slug)}?error=${encodeURIComponent(productFormError(parsed.error.issues))}`,
     );
   }
 
@@ -40,7 +40,9 @@ export const POST: APIRoute = async ({ request, params, locals, redirect }) => {
     }
   } catch (error) {
     if (isDuplicateKey(error)) {
-      return redirect(`/admin/productos?error=${encodeURIComponent('Ese slug ya existe')}`);
+      return redirect(
+        `/admin/productos/${encodeURIComponent(slug)}?error=${encodeURIComponent('Ese slug ya existe')}`,
+      );
     }
     throw error;
   }

@@ -1,10 +1,12 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import Icon from '../../../components/Icon.astro';
 import { requireAdmin } from '../../../features/auth/guards';
 import { findBySlug } from '../../../features/catalog/repository';
 import ProductForm from '../../../features/catalog/components/ProductForm.astro';
+import { BRAND } from '../../../lib/brand';
 
-const guard = requireAdmin(Astro.locals?.user);
+const guard = requireAdmin(Astro.locals?.user ?? null);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
 
 const { slug } = Astro.params;
@@ -14,27 +16,86 @@ if (!product) {
   return new Response(null, { status: 404, statusText: 'Not found' });
 }
 
-const error = Astro.url.searchParams.get('error');
+const error = Astro.url?.searchParams?.get('error') ?? null;
 ---
-<Layout title={`Editar ${product.name} — Admin`}>
-  <h1 class="mb-4 text-3xl">Editar producto</h1>
-  {error && <p class="alert-error mb-4" role="alert">{error}</p>}
-  <ProductForm
-    action={`/api/admin/productos/${slug}`}
-    submitLabel="Guardar cambios"
-    product={product}
-    intent="update"
-  />
-  <form
-    action={`/api/admin/productos/${slug}`}
-    method="post"
-    class="mt-6"
-    onsubmit="return confirm('¿Eliminar este producto del catálogo?')"
-  >
-    <input type="hidden" name="intent" value="delete" />
-    <button type="submit" class="btn btn-danger">Eliminar producto</button>
-  </form>
-  <p class="mt-6">
-    <a class="link text-sm" href="/admin/productos">← Volver</a>
-  </p>
+<Layout title={`Editar ${product.name} — Admin · ${BRAND.name}`}>
+  <div class="space-y-8">
+    <div class="space-y-6">
+      {/* Breadcrumbs */}
+      <nav aria-label="Ruta de navegación" class="flex flex-wrap items-center gap-2 text-xs text-ink-mute">
+        <a href="/admin" class="transition-colors hover:text-ink">Admin</a>
+        <span aria-hidden="true">/</span>
+        <a href="/admin/productos" class="transition-colors hover:text-ink">Productos</a>
+        <span aria-hidden="true">/</span>
+        <span class="truncate font-medium text-ink" aria-current="page">{product.name}</span>
+      </nav>
+
+      {/* Cabecera */}
+      <header class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div>
+          <p class="section-kicker mb-2">Editar producto</p>
+          <h1 class="font-display text-4xl text-ink sm:text-5xl">{product.name}</h1>
+          <p class="mt-2 text-sm text-ink-soft">
+            Actualizá la información, el precio o el stock de esta prenda.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a class="btn btn-secondary btn-sm" href={`/productos/${product.slug}`}>
+            <Icon name="external-link" size={15} />
+            <span>Ver en tienda</span>
+          </a>
+          <a class="btn btn-ghost btn-sm" href="/admin/productos">
+            <Icon name="arrow-left" size={15} />
+            <span>Volver</span>
+          </a>
+        </div>
+      </header>
+
+      {error && (
+        <p class="alert-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <ProductForm
+        action={`/api/admin/productos/${slug}`}
+        submitLabel="Guardar cambios"
+        product={product}
+        intent="update"
+      />
+    </div>
+
+    {/* Zona de peligro */}
+    <section
+      aria-labelledby="danger-zone-heading"
+      class="card border-danger-200 bg-danger-50/40 p-6"
+    >
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div class="flex items-center gap-2 text-danger-700">
+            <Icon name="alert-triangle" size={17} />
+            <h2 id="danger-zone-heading" class="text-base font-semibold">
+              Zona de peligro
+            </h2>
+          </div>
+          <p class="mt-1.5 max-w-2xl text-sm text-ink-soft">
+            Si eliminás <strong class="font-medium text-ink">{product.name}</strong>, se quitará
+            del catálogo público de forma permanente. Esta acción no se puede deshacer.
+          </p>
+        </div>
+        <form
+          action={`/api/admin/productos/${slug}`}
+          method="post"
+          class="m-0 shrink-0"
+          onsubmit="return confirm('¿Eliminar este producto del catálogo?')"
+        >
+          <input type="hidden" name="intent" value="delete" />
+          <button type="submit" class="btn btn-danger">
+            <Icon name="trash" size={16} />
+            <span>Eliminar producto</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
 </Layout>

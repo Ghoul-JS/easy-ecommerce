@@ -22,5 +22,17 @@ const CLASSES: Record<OrderStatus, string> = {
   cancelled: 'badge badge-muted',
   expired: 'badge badge-muted',
 };
+
+const DOT_CLASSES: Record<OrderStatus, string> = {
+  pending: 'bg-info-500',
+  paid: 'bg-ok-500',
+  rejected: 'bg-danger-500',
+  cancelled: 'bg-ink-mute',
+  expired: 'bg-ink-mute',
+};
 ---
-<span class={CLASSES[status]}>{LABELS[status]}</span>
+
+<span class={CLASSES[status]}>
+  <span class={`h-1.5 w-1.5 rounded-full ${DOT_CLASSES[status]}`} aria-hidden="true" />
+  {LABELS[status]}
+</span>

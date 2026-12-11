@@ -1,5 +1,7 @@
 ---
 import type { AuthUser } from '../features/auth/service';
+import { BRAND } from '../lib/brand';
+import Icon from './Icon.astro';
 
 interface Props {
   user: AuthUser | null;
@@ -7,40 +9,210 @@ interface Props {
 }
 
 const { user, cartCount = 0 } = Astro.props;
+const pathname = Astro.url?.pathname ?? '/';
+
+const isCatalog = pathname === '/' || pathname.startsWith('/productos');
+const isAccount = pathname.startsWith('/cuenta');
+const isAdmin = pathname.startsWith('/admin');
+const isCart = pathname.startsWith('/carrito');
+
+const navLinkClass = (active: boolean) =>
+  active
+    ? 'inline-flex items-center gap-1.5 font-medium text-ink underline decoration-ink decoration-1 underline-offset-8'
+    : 'inline-flex items-center gap-1.5 text-ink-soft transition-colors hover:text-ink';
 ---
-<header class="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur">
-  <div
-    class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6"
-  >
-    <a class="text-lg font-bold text-brand-700" href="/">🛍️ ecommerce-easy</a>
-    <nav class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-      <a class="text-ink-soft underline-offset-4 hover:text-ink hover:underline" href="/">Catálogo</a>
-      {user && (
-        <a
-          class="max-w-48 truncate text-ink-soft underline-offset-4 hover:text-ink hover:underline"
-          href="/cuenta"
-          title="Mi cuenta">{user.email}</a>
-      )}
+<header class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+    <a
+      href="/"
+      class="text-base font-semibold tracking-[0.18em] text-ink uppercase transition-opacity hover:opacity-75 sm:text-lg"
+    >
+      {BRAND.name}
+    </a>
+
+    {/* Desktop navigation */}
+    <nav aria-label="Principal" class="hidden items-center gap-6 text-sm md:flex">
+      <a
+        href="/"
+        aria-current={isCatalog ? 'page' : undefined}
+        class={navLinkClass(isCatalog)}
+      >
+        Catálogo
+      </a>
+
       {user?.role === 'admin' && (
-        <a class="text-ink-soft underline-offset-4 hover:text-ink hover:underline" href="/admin">Admin</a>
+        <a
+          href="/admin"
+          aria-current={isAdmin ? 'page' : undefined}
+          class={navLinkClass(isAdmin)}
+        >
+          <Icon name="shield" size={16} />
+          <span>Admin</span>
+        </a>
       )}
+
       {user && (
         <a
-          class="inline-flex items-center gap-1 text-ink-soft underline-offset-4 hover:text-ink hover:underline"
-          href="/carrito"
-          title="Carrito">🛒 Carrito{cartCount > 0 && (
-            <span class="badge badge-brand">{cartCount}</span>
-          )}</a>
+          href="/cuenta"
+          title="Mi cuenta"
+          aria-current={isAccount ? 'page' : undefined}
+          class={navLinkClass(isAccount)}
+        >
+          <Icon name="user" size={16} />
+          <span class="max-w-44 truncate">{user.email}</span>
+        </a>
       )}
+
+      {user && (
+        <a
+          href="/carrito"
+          title="Carrito"
+          aria-current={isCart ? 'page' : undefined}
+          class={navLinkClass(isCart)}
+        >
+          <Icon name="bag" size={16} />
+          <span>Carrito</span>
+          {cartCount > 0 && (
+            <span class="badge badge-brand px-1.5 py-0 text-[11px]">{cartCount}</span>
+          )}
+        </a>
+      )}
+
       {user && (
         <form action="/api/auth/logout" method="post" class="m-0">
-          <button type="submit" class="btn btn-secondary btn-sm">Cerrar sesión</button>
+          <button type="submit" class="btn btn-secondary btn-sm">
+            <Icon name="logout" size={15} />
+            <span>Cerrar sesión</span>
+          </button>
         </form>
       )}
+
       {!user && (
-        <a class="text-ink-soft underline-offset-4 hover:text-ink hover:underline" href="/login">Ingresar</a>
+        <a
+          href="/login"
+          aria-current={pathname === '/login' ? 'page' : undefined}
+          class={navLinkClass(pathname === '/login')}
+        >
+          Ingresar
+        </a>
       )}
-      {!user && <a class="btn btn-primary btn-sm" href="/registro">Registrarse</a>}
+
+      {!user && (
+        <a class="btn btn-primary btn-sm" href="/registro">
+          Registrarse
+        </a>
+      )}
     </nav>
+
+    {/* Mobile navigation (native <details>, zero JS) */}
+    <div class="flex items-center gap-2 md:hidden">
+      {user && (
+        <a
+          href="/carrito"
+          aria-label="Carrito"
+          class="btn btn-ghost btn-sm relative px-2"
+        >
+          <Icon name="bag" size={19} />
+          {cartCount > 0 && (
+            <span class="badge badge-brand px-1.5 py-0 text-[11px]">{cartCount}</span>
+          )}
+        </a>
+      )}
+
+      <details class="relative">
+        <summary
+          aria-label="Abrir menú"
+          class="btn btn-ghost btn-sm list-none px-2 [&::-webkit-details-marker]:hidden"
+        >
+          <Icon name="menu" size={20} />
+        </summary>
+
+        <nav
+          aria-label="Menú móvil"
+          class="absolute right-0 mt-2 w-64 space-y-1 rounded-xl border border-line bg-surface p-2.5 text-sm shadow-medium"
+        >
+          <a
+            href="/"
+            aria-current={isCatalog ? 'page' : undefined}
+            class={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 ${
+              isCatalog ? 'bg-subtle font-medium text-ink' : 'text-ink-soft hover:bg-subtle hover:text-ink'
+            }`}
+          >
+            <Icon name="package" size={16} />
+            <span>Catálogo</span>
+          </a>
+
+          {user?.role === 'admin' && (
+            <a
+              href="/admin"
+              aria-current={isAdmin ? 'page' : undefined}
+              class={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 ${
+                isAdmin ? 'bg-subtle font-medium text-ink' : 'text-ink-soft hover:bg-subtle hover:text-ink'
+              }`}
+            >
+              <Icon name="shield" size={16} />
+              <span>Admin</span>
+            </a>
+          )}
+
+          {user && (
+            <a
+              href="/cuenta"
+              aria-current={isAccount ? 'page' : undefined}
+              class={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 ${
+                isAccount ? 'bg-subtle font-medium text-ink' : 'text-ink-soft hover:bg-subtle hover:text-ink'
+              }`}
+            >
+              <Icon name="user" size={16} />
+              <span class="truncate">{user.email}</span>
+            </a>
+          )}
+
+          {user && (
+            <a
+              href="/carrito"
+              aria-current={isCart ? 'page' : undefined}
+              class={`flex items-center justify-between rounded-lg px-3 py-2.5 ${
+                isCart ? 'bg-subtle font-medium text-ink' : 'text-ink-soft hover:bg-subtle hover:text-ink'
+              }`}
+            >
+              <span class="inline-flex items-center gap-2.5">
+                <Icon name="bag" size={16} />
+                <span>Carrito</span>
+              </span>
+              {cartCount > 0 && <span class="badge badge-brand">{cartCount}</span>}
+            </a>
+          )}
+
+          {user && (
+            <div class="border-t border-line pt-2 mt-2">
+              <form action="/api/auth/logout" method="post" class="m-0">
+                <button type="submit" class="btn btn-secondary btn-sm w-full justify-center">
+                  <Icon name="logout" size={15} />
+                  <span>Cerrar sesión</span>
+                </button>
+              </form>
+            </div>
+          )}
+
+          {!user && (
+            <div class="space-y-1.5 border-t border-line pt-2 mt-2">
+              <a
+                href="/login"
+                class="btn btn-secondary btn-sm w-full justify-center"
+              >
+                Ingresar
+              </a>
+              <a
+                href="/registro"
+                class="btn btn-primary btn-sm w-full justify-center"
+              >
+                Registrarse
+              </a>
+            </div>
+          )}
+        </nav>
+      </details>
+    </div>
   </div>
 </header>

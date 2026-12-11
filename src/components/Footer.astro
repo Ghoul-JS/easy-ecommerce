@@ -1,0 +1,91 @@
+---
+import { BRAND, getShippingLabel } from '../lib/brand';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+const shippingLabel = getShippingLabel();
+---
+<footer class="mt-auto border-t border-line bg-subtle/60">
+  <div class="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-12">
+    <div class="space-y-3 md:col-span-5">
+      <a
+        href="/"
+        class="inline-block text-base font-semibold tracking-[0.18em] text-ink uppercase transition-opacity hover:opacity-75"
+      >
+        {BRAND.name}
+      </a>
+      <p class="font-display text-xl text-ink">{BRAND.tagline}</p>
+      <p class="max-w-sm text-sm leading-relaxed text-ink-soft">
+        {BRAND.description}
+      </p>
+      <p class="pt-1 text-xs text-ink-mute">
+        Contacto:{' '}
+        <a class="link text-xs" href={`mailto:${BRAND.email}`}>
+          {BRAND.email}
+        </a>
+      </p>
+    </div>
+
+    <div class="space-y-3 md:col-span-3">
+      <p class="section-kicker">Navegación</p>
+      <ul class="space-y-2.5 text-sm">
+        <li>
+          <a class="text-ink-soft transition-colors hover:text-ink" href="/">
+            Catálogo
+          </a>
+        </li>
+        <li>
+          <a class="text-ink-soft transition-colors hover:text-ink" href="/cuenta">
+            Mi cuenta
+          </a>
+        </li>
+        <li>
+          <a
+            class="text-ink-soft transition-colors hover:text-ink"
+            href="/cuenta/ordenes"
+          >
+            Mis órdenes
+          </a>
+        </li>
+        <li>
+          <a class="text-ink-soft transition-colors hover:text-ink" href="/carrito">
+            Carrito
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="space-y-3 md:col-span-4">
+      <p class="section-kicker">Compra segura</p>
+      <ul class="space-y-3 text-sm text-ink-soft">
+        <li class="flex items-start gap-2.5">
+          <Icon name="truck" size={16} class="mt-0.5 text-ink" />
+          <span>
+            Envío estándar a todo el país por{' '}
+            <strong class="font-medium text-ink">{shippingLabel}</strong>.
+          </span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <Icon name="lock" size={16} class="mt-0.5 text-ink" />
+          <span>
+            Pagos protegidos con{' '}
+            <strong class="font-medium text-ink">Wompi</strong> (Nequi, Bancolombia, PSE y tarjetas).
+          </span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <Icon name="shield" size={16} class="mt-0.5 text-ink" />
+          <span>Prendas verificadas y reserva de stock al confirmar tu orden.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div
+      class="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-ink-mute sm:flex-row sm:px-6"
+    >
+      <p>&copy; {year} {BRAND.name}. Todos los derechos reservados.</p>
+      <p>Diseño editorial · Indumentaria urbana esencial</p>
+    </div>
+  </div>
+</footer>

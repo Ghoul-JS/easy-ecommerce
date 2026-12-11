@@ -1,18 +1,47 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import Icon from '../../../components/Icon.astro';
 import { requireAdmin } from '../../../features/auth/guards';
 import ProductForm from '../../../features/catalog/components/ProductForm.astro';
+import { BRAND } from '../../../lib/brand';
 
-const guard = requireAdmin(Astro.locals?.user);
+const guard = requireAdmin(Astro.locals?.user ?? null);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
 
-const error = Astro.url.searchParams.get('error');
+const error = Astro.url?.searchParams?.get('error') ?? null;
 ---
-<Layout title="Nuevo producto — Admin">
-  <h1 class="mb-4 text-3xl">Nuevo producto</h1>
-  {error && <p class="alert-error mb-4" role="alert">{error}</p>}
-  <ProductForm action="/api/admin/productos" submitLabel="Crear producto" />
-  <p class="mt-6">
-    <a class="link text-sm" href="/admin/productos">← Volver</a>
-  </p>
+<Layout title={`Nuevo producto — Admin · ${BRAND.name}`}>
+  <div class="space-y-6">
+    {/* Breadcrumbs */}
+    <nav aria-label="Ruta de navegación" class="flex items-center gap-2 text-xs text-ink-mute">
+      <a href="/admin" class="transition-colors hover:text-ink">Admin</a>
+      <span aria-hidden="true">/</span>
+      <a href="/admin/productos" class="transition-colors hover:text-ink">Productos</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-medium text-ink" aria-current="page">Nuevo producto</span>
+    </nav>
+
+    {/* Cabecera */}
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+      <div>
+        <p class="section-kicker mb-2">Catálogo</p>
+        <h1 class="font-display text-4xl text-ink sm:text-5xl">Nuevo producto</h1>
+        <p class="mt-2 text-sm text-ink-soft">
+          Completá los datos de la prenda para publicarla en la tienda.
+        </p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="/admin/productos">
+        <Icon name="arrow-left" size={15} />
+        <span>Volver al listado</span>
+      </a>
+    </header>
+
+    {error && (
+      <p class="alert-error" role="alert">
+        {error}
+      </p>
+    )}
+
+    <ProductForm action="/api/admin/productos" submitLabel="Crear producto" />
+  </div>
 </Layout>

@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { BRAND } from '../lib/brand';
+---
+<Layout title={`Página no encontrada — ${BRAND.name}`}>
+  <section class="mx-auto flex max-w-xl flex-col items-center py-16 text-center sm:py-24">
+    <p class="section-kicker mb-3">Error 404</p>
+    <h1 class="font-display text-7xl leading-none text-ink sm:text-8xl">404</h1>
+    <h2 class="mt-4 text-xl font-semibold text-ink sm:text-2xl">
+      No encontramos lo que estás buscando
+    </h2>
+    <p class="mt-3 max-w-md text-sm leading-relaxed text-ink-soft sm:text-base">
+      La página puede haber cambiado de lugar o el enlace que seguiste ya no está disponible.
+      Volvé al catálogo para explorar nuestras prendas disponibles.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="/" class="btn btn-primary">
+        <Icon name="arrow-left" size={16} />
+        <span>Volver al catálogo</span>
+      </a>
+      <a href="/cuenta" class="btn btn-secondary">
+        Ir a mi cuenta
+      </a>
+    </div>
+  </section>
+</Layout>

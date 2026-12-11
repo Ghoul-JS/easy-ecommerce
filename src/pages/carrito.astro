@@ -1,18 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
 import type { CartSession } from '../features/cart/model';
 import { getDetailedCart } from '../features/cart/service';
 import { requireUser } from '../features/auth/guards';
+import { BRAND } from '../lib/brand';
+import { formatCOP } from '../lib/format';
 
 const user = Astro.locals?.user ?? null;
 const guard = requireUser(user);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
-
-const money = new Intl.NumberFormat('es-CO', {
-  style: 'currency',
-  currency: 'COP',
-  maximumFractionDigits: 0,
-});
 
 // Defensivo: Container API no inicializa sesiones → carrito vacío.
 const session = Astro.session as CartSession | undefined;
@@ -20,91 +17,197 @@ const cart = session
   ? await getDetailedCart(session)
   : { lines: [], subtotal: 0, shipping: 0, total: 0 };
 
-const error = Astro.url.searchParams.get('error');
+const error = Astro.url?.searchParams.get('error') ?? null;
+const totalItems = cart.lines.reduce((sum, line) => sum + line.qty, 0);
+const itemsLabel = totalItems === 1 ? '1 producto' : `${totalItems} productos`;
 ---
-<Layout title="Carrito — ecommerce-easy">
-  <div class="flex items-center justify-between gap-4">
-    <h1 class="text-2xl">Tu carrito</h1>
-    <a class="link" href="/">← Seguir comprando</a>
+
+<Layout title={`Carrito — ${BRAND.name}`}>
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <div>
+      <p class="section-kicker">Compra</p>
+      <h1 class="font-display mt-2 text-3xl text-ink sm:text-4xl">Tu carrito</h1>
+    </div>
+    <a href="/" class="inline-flex items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-ink">
+      <Icon name="arrow-left" size={15} />
+      Seguir comprando
+    </a>
   </div>
 
-  {error && <p class="alert-error mt-4" role="alert">{error}</p>}
+  {error && (
+    <div class="alert-error mt-6 flex items-start gap-2.5" role="alert">
+      <Icon name="alert-triangle" size={18} class="mt-0.5 shrink-0" />
+      <span>{error}</span>
+    </div>
+  )}
 
   {cart.lines.length === 0 ? (
-    <div class="card mt-6 p-8 text-center">
-      <p class="text-ink-soft">Tu carrito está vacío.</p>
-      <a class="btn btn-primary mt-4" href="/">Ver catálogo</a>
+    <div class="card mx-auto mt-10 max-w-lg p-12 text-center">
+      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-subtle text-ink-soft">
+        <Icon name="bag" size={24} />
+      </span>
+      <h2 class="font-display mt-5 text-2xl text-ink">Tu carrito está vacío</h2>
+      <p class="mt-2 text-sm text-ink-mute">
+        Todavía no sumaste prendas. Explorá nuestra colección y elegí tus básicos favoritos.
+      </p>
+      <a class="btn btn-primary mt-6" href="/">
+        Ver catálogo
+        <Icon name="arrow-right" size={16} />
+      </a>
     </div>
   ) : (
-    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <div class="stack">
+    <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
+      {/* Listado de prendas */}
+      <div class="space-y-4 lg:col-span-8">
         {cart.lines.map((line) => (
-          <div class="card flex flex-wrap items-center gap-4 p-4">
-            <img
-              src={line.image}
-              alt={line.name}
-              width="64"
-              height="64"
-              class="h-16 w-16 rounded-md border border-line bg-subtle object-cover"
-            />
-            <div class="min-w-0 flex-1">
+          <article class="card p-4 sm:p-5">
+            <div class="flex gap-4 sm:gap-5">
               <a
-                class="font-semibold text-ink hover:text-brand-700"
-                href={`/productos/${line.slug}`}>{line.name}</a>
-              <p class="text-sm text-ink-soft">{money.format(line.unitPrice)} c/u</p>
-            </div>
-            <form action="/api/carrito" method="post" class="m-0 flex items-end gap-2">
-              <input type="hidden" name="intent" value="update" />
-              <input type="hidden" name="slug" value={line.slug} />
-              <div>
-                <label class="label" for={`qty-${line.slug}`}>Cantidad</label>
-                <input
-                  id={`qty-${line.slug}`}
-                  class="field w-24"
-                  type="number"
-                  name="qty"
-                  min="1"
-                  inputmode="numeric"
-                  value={line.qty}
+                href={`/productos/${line.slug}`}
+                class="shrink-0 overflow-hidden rounded-lg border border-line bg-subtle"
+              >
+                <img
+                  src={line.image}
+                  alt={line.name}
+                  class="aspect-[3/4] w-20 object-cover transition-transform duration-300 hover:scale-105 sm:w-24"
                 />
+              </a>
+
+              <div class="flex min-w-0 flex-1 flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <a
+                      href={`/productos/${line.slug}`}
+                      class="block truncate text-base font-medium text-ink transition-colors hover:text-accent-600"
+                    >
+                      {line.name}
+                    </a>
+                    <p class="price mt-1 text-sm text-ink-mute">
+                      {formatCOP(line.unitPrice)} c/u
+                    </p>
+                  </div>
+                  <p class="price shrink-0 text-base font-semibold text-ink">
+                    {formatCOP(line.unitPrice * line.qty)}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3">
+                  <form action="/api/carrito" method="post" class="m-0 flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="intent" value="update" />
+                    <input type="hidden" name="slug" value={line.slug} />
+                    <label class="sr-only" for={`qty-${line.slug}`}>
+                      Cantidad de {line.name}
+                    </label>
+                    <div
+                      class="inline-flex items-center rounded-[var(--radius-btn)] border border-line-strong bg-surface transition-[border-color,box-shadow] focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/15"
+                      data-max={Math.max(1, line.stock)}
+                    >
+                      <button
+                        type="button"
+                        data-stepper-dec={`qty-${line.slug}`}
+                        class="flex h-8 w-8 items-center justify-center text-ink-soft transition-colors hover:bg-subtle hover:text-ink"
+                        aria-label={`Restar una unidad de ${line.name}`}
+                      >
+                        <Icon name="minus" size={14} />
+                      </button>
+                      <input
+                        id={`qty-${line.slug}`}
+                        class="qty-input price h-8 w-12 border-x border-line bg-transparent text-center text-sm font-medium text-ink focus:outline-none"
+                        type="number"
+                        name="qty"
+                        min="1"
+                        max={Math.max(1, line.stock)}
+                        inputmode="numeric"
+                        value={line.qty}
+                      />
+                      <button
+                        type="button"
+                        data-stepper-inc={`qty-${line.slug}`}
+                        class="flex h-8 w-8 items-center justify-center text-ink-soft transition-colors hover:bg-subtle hover:text-ink"
+                        aria-label={`Sumar una unidad de ${line.name}`}
+                      >
+                        <Icon name="plus" size={14} />
+                      </button>
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-sm">
+                      Actualizar
+                    </button>
+                  </form>
+
+                  <form action="/api/carrito" method="post" class="m-0">
+                    <input type="hidden" name="intent" value="remove" />
+                    <input type="hidden" name="slug" value={line.slug} />
+                    <button
+                      type="submit"
+                      class="btn btn-ghost btn-sm text-ink-mute hover:text-danger-600"
+                      aria-label={`Quitar ${line.name} del carrito`}
+                    >
+                      <Icon name="trash" size={15} />
+                      <span>Quitar</span>
+                    </button>
+                  </form>
+                </div>
               </div>
-              <button type="submit" class="btn btn-secondary btn-sm">Actualizar</button>
-            </form>
-            <form action="/api/carrito" method="post" class="m-0">
-              <input type="hidden" name="intent" value="remove" />
-              <input type="hidden" name="slug" value={line.slug} />
-              <button type="submit" class="btn btn-danger btn-sm">Quitar</button>
-            </form>
-            <p class="w-36 text-right font-semibold text-ink">
-              {money.format(line.unitPrice * line.qty)}
-            </p>
-          </div>
+            </div>
+          </article>
         ))}
       </div>
 
-      <aside class="card h-fit p-6">
-        <h2 class="text-lg font-semibold">Resumen</h2>
-        <dl class="mt-4 space-y-2 text-sm">
-          <div class="flex justify-between">
-            <dt class="text-ink-soft">Subtotal</dt>
-            <dd class="text-ink">{money.format(cart.subtotal)}</dd>
+      {/* Resumen sticky */}
+      <aside class="card p-6 lg:sticky lg:top-24 lg:col-span-4">
+        <h2 class="font-display text-2xl text-ink">Resumen del pedido</h2>
+
+        <dl class="mt-5 space-y-3 text-sm">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-soft">Subtotal ({itemsLabel})</dt>
+            <dd class="price font-medium text-ink">{formatCOP(cart.subtotal)}</dd>
           </div>
-          <div class="flex justify-between">
-            <dt class="text-ink-soft">Envío</dt>
-            <dd class="text-ink">{money.format(cart.shipping)}</dd>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-soft">Envío estándar</dt>
+            <dd class="price font-medium text-ink">{formatCOP(cart.shipping)}</dd>
           </div>
-          <div class="flex justify-between border-t border-line pt-2 text-base font-semibold">
-            <dt>Total</dt>
-            <dd class="text-ink">{money.format(cart.total)}</dd>
+          <div class="flex items-baseline justify-between gap-3 border-t border-line pt-4">
+            <dt class="text-base font-semibold text-ink">Total</dt>
+            <dd class="price text-xl font-semibold text-ink">{formatCOP(cart.total)}</dd>
           </div>
         </dl>
-        <form action="/api/checkout" method="post" class="mt-5">
-          <button type="submit" class="btn btn-primary w-full">Pagar con Mercado Pago</button>
+
+        <form action="/api/checkout" method="post" class="mt-6">
+          <button type="submit" class="btn btn-primary w-full py-3 text-sm">
+            Pagar con Wompi
+            <Icon name="arrow-right" size={16} />
+          </button>
         </form>
-        <p class="mt-3 text-xs text-ink-mute">
-          Serás redirigido a la página segura de Mercado Pago.
-        </p>
+
+        <div class="mt-4 flex items-center justify-center gap-2 rounded-lg bg-subtle/80 px-3 py-2.5 text-xs text-ink-soft">
+          <Icon name="lock" size={14} class="text-ink" />
+          <span>Pago protegido con Wompi · Nequi, Bancolombia, PSE y tarjetas</span>
+        </div>
+
+        <div class="mt-4 text-center">
+          <a href="/" class="link text-xs">← Seguir comprando</a>
+        </div>
       </aside>
     </div>
   )}
+
+  <script is:inline>
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const btn = target?.closest('[data-stepper-dec], [data-stepper-inc]');
+      if (!btn) return;
+      const isInc = btn.hasAttribute('data-stepper-inc');
+      const inputId = btn.getAttribute(isInc ? 'data-stepper-inc' : 'data-stepper-dec');
+      if (!inputId) return;
+      const input = document.getElementById(inputId);
+      if (!(input instanceof HTMLInputElement)) return;
+      const min = Number(input.min || '1');
+      const stepper = btn.closest('[data-max]');
+      const maxAttr = input.max || stepper?.getAttribute('data-max');
+      const max = maxAttr ? Number(maxAttr) : Infinity;
+      const current = Number(input.value || String(min));
+      const next = Math.min(max, Math.max(min, current + (isInc ? 1 : -1)));
+      input.value = String(next);
+    });
+  </script>
 </Layout>

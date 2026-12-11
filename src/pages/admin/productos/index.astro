@@ -1,61 +1,157 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import Icon from '../../../components/Icon.astro';
 import { requireAdmin } from '../../../features/auth/guards';
 import { findAll } from '../../../features/catalog/repository';
+import { BRAND } from '../../../lib/brand';
+import { formatCOP } from '../../../lib/format';
 
-const guard = requireAdmin(Astro.locals?.user);
+const guard = requireAdmin(Astro.locals?.user ?? null);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
 
 const products = await findAll();
-const error = Astro.url.searchParams.get('error');
+const error = Astro.url?.searchParams?.get('error') ?? null;
 ---
-<Layout title="Productos — Admin">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-3xl">Productos</h1>
-    <a class="btn btn-primary btn-sm" href="/admin/productos/nuevo">+ Nuevo producto</a>
+<Layout title={`Productos — Admin · ${BRAND.name}`}>
+  <div class="space-y-6">
+    {/* Breadcrumbs */}
+    <nav aria-label="Ruta de navegación" class="flex items-center gap-2 text-xs text-ink-mute">
+      <a href="/admin" class="transition-colors hover:text-ink">Admin</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-medium text-ink" aria-current="page">Productos</span>
+    </nav>
+
+    {/* Cabecera */}
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+      <div>
+        <p class="section-kicker mb-2">Catálogo</p>
+        <div class="flex flex-wrap items-baseline gap-3">
+          <h1 class="font-display text-4xl text-ink sm:text-5xl">Productos</h1>
+          <span class="badge badge-muted price">
+            {products.length} {products.length === 1 ? 'producto' : 'productos'}
+          </span>
+        </div>
+        <p class="mt-2 text-sm text-ink-soft">
+          Administrá las prendas publicadas, sus precios en COP y el inventario disponible.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="/admin/productos/nuevo">
+        <Icon name="plus" size={16} />
+        <span>Nuevo producto</span>
+      </a>
+    </header>
+
+    {error && (
+      <p class="alert-error" role="alert">
+        {error}
+      </p>
+    )}
+
+    {products.length === 0 ? (
+      <section class="card flex flex-col items-center px-6 py-16 text-center">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-subtle text-ink-soft">
+          <Icon name="package" size={22} />
+        </span>
+        <h2 class="mt-4 text-lg font-semibold text-ink">
+          Todavía no hay productos cargados
+        </h2>
+        <p class="mt-1.5 max-w-sm text-sm text-ink-soft">
+          Creá el primer producto del catálogo para empezar a vender en {BRAND.name}.
+        </p>
+        <a href="/admin/productos/nuevo" class="btn btn-primary mt-6">
+          <Icon name="plus" size={16} />
+          <span>Nuevo producto</span>
+        </a>
+      </section>
+    ) : (
+      <div class="card">
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((product) => (
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-3.5">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        width="40"
+                        height="52"
+                        class="h-[52px] w-10 aspect-[3/4] shrink-0 rounded bg-subtle object-cover"
+                      />
+                      <div class="min-w-0">
+                        <a
+                          href={`/admin/productos/${product.slug}`}
+                          class="block truncate font-medium text-ink transition-colors hover:text-accent-600"
+                        >
+                          {product.name}
+                        </a>
+                        <span class="block truncate font-mono text-xs text-ink-mute">
+                          {product.slug}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="price whitespace-nowrap font-medium text-ink">
+                    {formatCOP(product.price)}
+                  </td>
+                  <td class="whitespace-nowrap">
+                    {product.stock === 0 ? (
+                      <span class="badge badge-danger">Sin stock</span>
+                    ) : product.stock <= 5 ? (
+                      <span class="badge badge-warn price">{product.stock} u.</span>
+                    ) : (
+                      <span class="badge badge-ok price">{product.stock} u.</span>
+                    )}
+                  </td>
+                  <td class="whitespace-nowrap">
+                    <div class="flex items-center justify-end gap-2">
+                      <a
+                        class="btn btn-ghost btn-sm"
+                        href={`/productos/${product.slug}`}
+                        title={`Ver ${product.name} en la tienda`}
+                      >
+                        <Icon name="external-link" size={14} />
+                        <span>Ver</span>
+                      </a>
+                      <a
+                        class="btn btn-secondary btn-sm"
+                        href={`/admin/productos/${product.slug}`}
+                      >
+                        <Icon name="edit" size={14} />
+                        <span>Editar</span>
+                      </a>
+                      <form
+                        action={`/api/admin/productos/${product.slug}`}
+                        method="post"
+                        class="m-0"
+                      >
+                        <input type="hidden" name="intent" value="delete" />
+                        <button
+                          class="btn btn-danger btn-sm"
+                          type="submit"
+                          onclick="return confirm('¿Eliminar este producto del catálogo?')"
+                        >
+                          <Icon name="trash" size={14} />
+                          <span>Eliminar</span>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )}
   </div>
-  {error && <p class="alert-error mb-6" role="alert">{error}</p>}
-  {products.length === 0 ? (
-    <p class="text-ink-soft">No hay productos. Creá el primero.</p>
-  ) : (
-    <div class="max-w-3xl overflow-x-auto">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Precio</th>
-            <th>Stock</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => (
-            <tr>
-              <td>{product.name}</td>
-              <td class="tabular-nums">{product.price}</td>
-              <td class="tabular-nums">{product.stock}</td>
-              <td>
-                <div class="flex items-center gap-3">
-                  <a
-                    class="link text-sm"
-                    href={`/admin/productos/${product.slug}`}>Editar</a
-                  >
-                  <form action={`/api/admin/productos/${product.slug}`} method="post" class="m-0">
-                    <input type="hidden" name="intent" value="delete" />
-                    <button
-                      class="btn btn-danger btn-sm"
-                      type="submit"
-                      onclick="return confirm('¿Eliminar este producto del catálogo?')"
-                    >
-                      Eliminar
-                    </button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )}
 </Layout>

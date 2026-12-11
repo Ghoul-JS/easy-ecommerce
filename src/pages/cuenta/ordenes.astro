@@ -1,58 +1,136 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
 import { requireUser } from '../../features/auth/guards';
 import OrderStatusBadge from '../../features/orders/components/OrderStatusBadge.astro';
 import { findByUser } from '../../features/orders/repository';
+import { BRAND } from '../../lib/brand';
+import { formatCOP, formatDateShort } from '../../lib/format';
 
 const user = Astro.locals?.user ?? null;
 const guard = requireUser(user);
 if (!guard.ok) return Astro.redirect(guard.redirectTo);
 
 const orders = await findByUser(user!.id);
-
-const money = new Intl.NumberFormat('es-CO', {
-  style: 'currency',
-  currency: 'COP',
-  maximumFractionDigits: 0,
-});
 ---
-<Layout title="Mis órdenes — ecommerce-easy">
-  <div class="flex items-center justify-between gap-4">
-    <h1 class="text-2xl">Mis órdenes</h1>
-    <a class="link" href="/cuenta">← Mi cuenta</a>
+
+<Layout title={`Mis órdenes — ${BRAND.name}`}>
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <div>
+      <p class="section-kicker">Historial</p>
+      <h1 class="font-display mt-2 text-3xl text-ink sm:text-4xl">Mis órdenes</h1>
+    </div>
+    <a href="/cuenta" class="inline-flex items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-ink">
+      <Icon name="arrow-left" size={15} />
+      Volver a mi cuenta
+    </a>
   </div>
 
   {orders.length === 0 ? (
-    <div class="card mt-6 p-8 text-center">
-      <p class="text-ink-soft">Todavía no hiciste ninguna compra.</p>
-      <a class="btn btn-primary mt-4" href="/">Ver catálogo</a>
+    <div class="card mx-auto mt-10 max-w-lg p-12 text-center">
+      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-subtle text-ink-soft">
+        <Icon name="package" size={24} />
+      </span>
+      <p class="mt-5 text-base font-medium text-ink">
+        Todavía no hiciste ninguna compra.
+      </p>
+      <p class="mt-1.5 text-sm text-ink-mute">
+        Cuando completes tu primer pedido vas a poder seguir su estado desde acá.
+      </p>
+      <a class="btn btn-primary mt-6" href="/">
+        Ver catálogo
+        <Icon name="arrow-right" size={16} />
+      </a>
     </div>
   ) : (
-    <div class="mt-6 stack">
-      {orders.map((order) => (
-        <div class="card p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-sm text-ink-soft">
-              {order.createdAt.toLocaleDateString('es-CO', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-              {' · '}
-              {order.items.reduce((sum, item) => sum + item.qty, 0)} ítem(s)
-            </p>
-            <OrderStatusBadge status={order.status} />
-          </div>
-          <ul class="mt-2 list-inside list-disc text-sm text-ink-soft">
-            {order.items.map((item) => (
-              <li>{item.name} × {item.qty} — {money.format(item.unitPrice)}</li>
-            ))}
-          </ul>
-          <p class="mt-2 font-semibold text-ink">{money.format(order.total)}</p>
-        </div>
-      ))}
+    <div class="mt-8 space-y-6">
+      {orders.map((order) => {
+        const shortId = order.id.slice(-8).toUpperCase();
+        const itemCount = order.items.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = Math.max(0, order.total - order.shippingCost);
+        return (
+          <article class="card">
+            {/* Cabecera de la orden */}
+            <header class="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-subtle/50 px-5 py-4 sm:px-6">
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                <div>
+                  <span class="block text-xs text-ink-mute">Orden</span>
+                  <span class="font-mono text-sm font-semibold text-ink">
+                    #{shortId}
+                  </span>
+                </div>
+                <div>
+                  <span class="block text-xs text-ink-mute">Fecha</span>
+                  <span class="text-sm text-ink">
+                    {formatDateShort(order.createdAt)}
+                  </span>
+                </div>
+                <div>
+                  <span class="block text-xs text-ink-mute">Prendas</span>
+                  <span class="text-sm text-ink">
+                    {itemCount} {itemCount === 1 ? 'unidad' : 'unidades'}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <OrderStatusBadge status={order.status} />
+                <p class="price text-base font-semibold text-ink">
+                  {formatCOP(order.total)}
+                </p>
+              </div>
+            </header>
+
+            {/* Ítems */}
+            <ul class="divide-y divide-line px-5 sm:px-6">
+              {order.items.map((item) => (
+                <li class="flex items-center gap-4 py-4">
+                  <a
+                    href={`/productos/${item.slug}`}
+                    class="shrink-0 overflow-hidden rounded-md border border-line bg-subtle"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      class="aspect-[3/4] w-12 object-cover"
+                      loading="lazy"
+                    />
+                  </a>
+                  <div class="min-w-0 flex-1">
+                    <a
+                      href={`/productos/${item.slug}`}
+                      class="block truncate text-sm font-medium text-ink transition-colors hover:text-accent-600"
+                    >
+                      {item.name}
+                    </a>
+                    <p class="price mt-0.5 text-xs text-ink-mute">
+                      {item.qty} × {formatCOP(item.unitPrice)}
+                    </p>
+                  </div>
+                  <p class="price shrink-0 text-sm font-medium text-ink">
+                    {formatCOP(item.unitPrice * item.qty)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Desglose de totales */}
+            <footer class="border-t border-line bg-canvas/60 px-5 py-3.5 sm:px-6">
+              <div class="flex flex-wrap items-center justify-end gap-x-6 gap-y-1.5 text-xs text-ink-soft sm:text-sm">
+                <span>
+                  Subtotal: <strong class="price font-medium text-ink">{formatCOP(subtotal)}</strong>
+                </span>
+                <span>
+                  Envío: <strong class="price font-medium text-ink">{formatCOP(order.shippingCost)}</strong>
+                </span>
+                <span>
+                  Total: <strong class="price font-semibold text-ink">{formatCOP(order.total)}</strong>
+                </span>
+              </div>
+            </footer>
+          </article>
+        );
+      })}
     </div>
   )}
 </Layout>
