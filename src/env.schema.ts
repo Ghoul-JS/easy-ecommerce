@@ -29,6 +29,10 @@ const envSchema = z.object({
   // Google OAuth 2.0 (opcional; si falta cualquiera, el login con Google informa que no está configurado).
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  // Google Gemini API (tier gratuito en AI Studio, sin tarjeta). Opcional: si falta,
+  // el chatbot híbrido sigue respondiendo FAQs y catálogo en vivo sin LLM.
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  GEMINI_MODEL: z.string().min(1).default('gemini-2.5-flash'),
 });
 
 export type Env = z.infer<typeof envSchema>;

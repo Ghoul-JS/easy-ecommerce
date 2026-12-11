@@ -1,0 +1,636 @@
+---
+import Icon from '../../../components/Icon.astro';
+import { FAQ_CHIPS, STORE_POLICIES } from '../policies';
+
+const WELCOME_MESSAGE =
+  'Hola, soy el asistente de NÓMADE. Elegí una opción rápida o preguntame por envíos, pagos, cambios o prendas del catálogo.';
+
+const serializedChips = JSON.stringify(FAQ_CHIPS).replace(/</g, '\\u003c');
+---
+<div
+  data-chat-widget
+  data-contact-email={STORE_POLICIES.contactEmail}
+  data-welcome-message={WELCOME_MESSAGE}
+  class="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3"
+>
+  <script type="application/json" data-chat-chips set:html={serializedChips} />
+
+  <section
+    id="nomade-chat-panel"
+    data-chat-panel
+    role="dialog"
+    aria-modal="false"
+    aria-label="Asistente NÓMADE"
+    hidden
+    class="hidden w-[calc(100vw-2rem)] max-h-[min(78vh,560px)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:w-[390px]"
+  >
+    <header class="flex items-start justify-between gap-3 border-b border-line bg-subtle/70 px-4 py-3.5">
+      <div class="min-w-0">
+        <p class="section-kicker text-[11px] leading-tight">NÓMADE · ASISTENTE</p>
+        <p class="mt-0.5 truncate text-xs text-ink-soft">
+          FAQ instantáneo y catálogo en vivo
+        </p>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          data-chat-reset
+          aria-label="Reiniciar conversación"
+          title="Reiniciar conversación"
+          class="btn btn-ghost btn-sm h-8 w-8 rounded-full p-0 text-ink-soft hover:text-ink"
+        >
+          <Icon name="rotate-ccw" size={15} />
+        </button>
+        <button
+          type="button"
+          data-chat-close
+          aria-label="Cerrar asistente"
+          title="Cerrar asistente"
+          class="btn btn-ghost btn-sm h-8 w-8 rounded-full p-0 text-ink-soft hover:text-ink"
+        >
+          <Icon name="x" size={16} />
+        </button>
+      </div>
+    </header>
+
+    <div
+      data-chat-messages
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions"
+      class="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+    >
+      <div class="flex flex-col items-start gap-2">
+        <div class="max-w-[88%] whitespace-pre-line rounded-2xl rounded-bl-sm border border-line bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink">
+          {WELCOME_MESSAGE}
+        </div>
+        <div class="flex flex-wrap gap-1.5" data-chat-chip-group>
+          {FAQ_CHIPS.map((chip) => (
+            <button
+              type="button"
+              data-chip-id={chip.id}
+              data-chip-question={chip.question}
+              class="cursor-pointer rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand-600 hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <form
+      data-chat-form
+      class="flex items-center gap-2 border-t border-line bg-surface px-3 py-3"
+    >
+      <label for="nomade-chat-input" class="sr-only">
+        Escribí tu consulta para el asistente NÓMADE
+      </label>
+      <input
+        id="nomade-chat-input"
+        data-chat-input
+        type="text"
+        name="message"
+        maxlength="500"
+        autocomplete="off"
+        placeholder="Preguntá por envíos, pagos o prendas..."
+        class="field flex-1 text-sm"
+      />
+      <button
+        type="submit"
+        data-chat-submit
+        aria-label="Enviar mensaje"
+        class="btn btn-primary h-10 w-10 shrink-0 p-0"
+      >
+        <Icon name="send" size={16} />
+      </button>
+    </form>
+  </section>
+
+  <button
+    type="button"
+    data-chat-toggle
+    aria-expanded="false"
+    aria-controls="nomade-chat-panel"
+    aria-label="Abrir asistente NÓMADE"
+    class="btn btn-primary h-12 rounded-full px-3.5 shadow-medium sm:px-5"
+  >
+    <Icon name="message-circle" size={18} />
+    <span class="hidden text-sm font-medium sm:inline">Ayuda</span>
+  </button>
+</div>
+
+<script is:inline>
+  (() => {
+    const STORAGE_KEY = 'nomade-chat-v1';
+    const MAX_STORED_MESSAGES = 12;
+    const MAX_HISTORY_TURNS = 6;
+
+    const root = document.querySelector('[data-chat-widget]');
+    if (!(root instanceof HTMLElement)) return;
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const panel = root.querySelector('[data-chat-panel]');
+    const toggleBtn = root.querySelector('[data-chat-toggle]');
+    const closeBtn = root.querySelector('[data-chat-close]');
+    const resetBtn = root.querySelector('[data-chat-reset]');
+    const messagesEl = root.querySelector('[data-chat-messages]');
+    const formEl = root.querySelector('[data-chat-form]');
+    const inputEl = root.querySelector('[data-chat-input]');
+    const submitBtn = root.querySelector('[data-chat-submit]');
+    const chipsScript = root.querySelector('[data-chat-chips]');
+
+    if (
+      !(panel instanceof HTMLElement) ||
+      !(toggleBtn instanceof HTMLButtonElement) ||
+      !(closeBtn instanceof HTMLButtonElement) ||
+      !(resetBtn instanceof HTMLButtonElement) ||
+      !(messagesEl instanceof HTMLElement) ||
+      !(formEl instanceof HTMLFormElement) ||
+      !(inputEl instanceof HTMLInputElement) ||
+      !(submitBtn instanceof HTMLButtonElement)
+    ) {
+      return;
+    }
+
+    const contactEmail = root.dataset.contactEmail || 'hola@nomade.store';
+    const welcomeText =
+      root.dataset.welcomeMessage ||
+      'Hola, soy el asistente de NÓMADE. Elegí una opción rápida o preguntame por envíos, pagos, cambios o prendas del catálogo.';
+
+    const parseInitialChips = () => {
+      try {
+        const parsed = JSON.parse(chipsScript?.textContent || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const initialChips = parseInitialChips();
+    const chipsById = new Map();
+    for (const chip of initialChips) {
+      if (chip && typeof chip.id === 'string') {
+        chipsById.set(chip.id, chip);
+      }
+    }
+
+    const isSafeProductUrl = (value) =>
+      typeof value === 'string' && value.startsWith('/productos/');
+
+    const isSafeImageUrl = (value) =>
+      typeof value === 'string' &&
+      (value.startsWith('/') ||
+        value.startsWith('https://') ||
+        value.startsWith('http://'));
+
+    const sanitizeChips = (list) => {
+      if (!Array.isArray(list)) return [];
+      const result = [];
+      for (const item of list) {
+        if (
+          item &&
+          typeof item.id === 'string' &&
+          typeof item.label === 'string' &&
+          item.label.trim().length > 0
+        ) {
+          result.push({
+            id: item.id,
+            label: item.label,
+            question:
+              typeof item.question === 'string' && item.question.trim().length > 0
+                ? item.question
+                : item.label,
+          });
+        }
+      }
+      return result;
+    };
+
+    const sanitizeProducts = (list) => {
+      if (!Array.isArray(list)) return [];
+      const result = [];
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const name = typeof item.name === 'string' ? item.name.trim() : '';
+        if (!name) continue;
+        const priceLabel =
+          typeof item.formattedPrice === 'string' && item.formattedPrice.trim()
+            ? item.formattedPrice
+            : typeof item.priceFormatted === 'string'
+              ? item.priceFormatted
+              : '';
+        const stock = typeof item.stock === 'number' ? item.stock : 0;
+        result.push({
+          slug: typeof item.slug === 'string' ? item.slug : '',
+          name,
+          formattedPrice: priceLabel,
+          stock,
+          inStock: stock > 0,
+          image: isSafeImageUrl(item.image) ? item.image : '',
+          url: isSafeProductUrl(item.url) ? item.url : '',
+        });
+      }
+      return result;
+    };
+
+    const buildWelcomeEntry = () => ({
+      role: 'assistant',
+      content: welcomeText,
+      isWelcome: true,
+      products: [],
+      suggestedChips: initialChips,
+    });
+
+    const loadStoredMessages = () => {
+      try {
+        const raw = window.sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return null;
+        const cleaned = [];
+        for (const item of parsed) {
+          if (
+            item &&
+            (item.role === 'user' || item.role === 'assistant') &&
+            typeof item.content === 'string' &&
+            item.content.trim().length > 0
+          ) {
+            cleaned.push({
+              role: item.role,
+              content: item.content,
+              isWelcome: Boolean(item.isWelcome),
+              products: sanitizeProducts(item.products),
+              suggestedChips: sanitizeChips(item.suggestedChips),
+            });
+          }
+        }
+        return cleaned.length > 0 ? cleaned.slice(-MAX_STORED_MESSAGES) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const saveStoredMessages = (list) => {
+      try {
+        const trimmed = list.slice(-MAX_STORED_MESSAGES);
+        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+      } catch {
+        // Modo privado o almacenamiento bloqueado.
+      }
+    };
+
+    const clearStoredMessages = () => {
+      try {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Modo privado o almacenamiento bloqueado.
+      }
+    };
+
+    let messages = loadStoredMessages() || [buildWelcomeEntry()];
+    let isOpen = false;
+    let isBusy = false;
+    let requestEpoch = 0;
+    let typingNode = null;
+
+    const scrollToBottom = () => {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    };
+
+    const setBusy = (busy) => {
+      isBusy = busy;
+      inputEl.disabled = busy;
+      submitBtn.disabled = busy;
+      messagesEl.querySelectorAll('button[data-chip-id]').forEach((btn) => {
+        if (btn instanceof HTMLButtonElement) {
+          btn.disabled = busy;
+        }
+      });
+    };
+
+    const createProductCardEl = (product) => {
+      const hasValidUrl = isSafeProductUrl(product.url);
+      const card = document.createElement(hasValidUrl ? 'a' : 'div');
+      if (hasValidUrl) {
+        card.setAttribute('href', product.url);
+      }
+      card.className =
+        'flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 text-left transition-colors hover:border-brand-600 hover:bg-subtle';
+
+      if (isSafeImageUrl(product.image)) {
+        const img = document.createElement('img');
+        img.src = product.image;
+        img.alt = product.name;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.className =
+          'h-14 w-12 shrink-0 rounded-lg bg-subtle object-cover';
+        card.appendChild(img);
+      }
+
+      const info = document.createElement('div');
+      info.className = 'min-w-0 flex-1 space-y-1';
+
+      const title = document.createElement('p');
+      title.className = 'truncate text-sm font-medium text-ink';
+      title.textContent = product.name;
+      info.appendChild(title);
+
+      const meta = document.createElement('div');
+      meta.className = 'flex flex-wrap items-center gap-2';
+
+      if (product.formattedPrice) {
+        const price = document.createElement('span');
+        price.className = 'price text-xs font-semibold text-ink-soft';
+        price.textContent = product.formattedPrice;
+        meta.appendChild(price);
+      }
+
+      const stockBadge = document.createElement('span');
+      const available = typeof product.stock === 'number' ? product.stock > 0 : Boolean(product.inStock);
+      stockBadge.className = available
+        ? 'badge badge-ok px-2 py-0 text-[11px]'
+        : 'badge badge-danger px-2 py-0 text-[11px]';
+      stockBadge.textContent = available ? 'En stock' : 'Sin stock';
+      meta.appendChild(stockBadge);
+
+      info.appendChild(meta);
+      card.appendChild(info);
+      return card;
+    };
+
+    const createChipsGroupEl = (chips) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-wrap gap-1.5';
+      wrap.setAttribute('data-chat-chip-group', '');
+
+      for (const chip of chips) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.chipId = chip.id;
+        btn.dataset.chipQuestion = chip.question || chip.label;
+        btn.disabled = isBusy;
+        btn.className =
+          'cursor-pointer rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brand-600 hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50';
+        btn.textContent = chip.label;
+        wrap.appendChild(btn);
+      }
+
+      return wrap;
+    };
+
+    const createMessageNode = (entry) => {
+      const wrapper = document.createElement('div');
+      if (entry.role === 'user') {
+        wrapper.className = 'flex flex-col items-end';
+        const bubble = document.createElement('div');
+        bubble.className =
+          'max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-sm bg-brand-600 px-3.5 py-2.5 text-sm leading-relaxed text-canvas';
+        bubble.textContent = entry.content;
+        wrapper.appendChild(bubble);
+        return wrapper;
+      }
+
+      wrapper.className = 'flex flex-col items-start gap-2';
+      const bubble = document.createElement('div');
+      bubble.className =
+        'max-w-[88%] whitespace-pre-line rounded-2xl rounded-bl-sm border border-line bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink';
+      bubble.textContent = entry.content;
+      wrapper.appendChild(bubble);
+
+      if (Array.isArray(entry.products) && entry.products.length > 0) {
+        const productsWrap = document.createElement('div');
+        productsWrap.className = 'w-full space-y-2';
+        for (const product of entry.products) {
+          productsWrap.appendChild(createProductCardEl(product));
+        }
+        wrapper.appendChild(productsWrap);
+      }
+
+      if (Array.isArray(entry.suggestedChips) && entry.suggestedChips.length > 0) {
+        wrapper.appendChild(createChipsGroupEl(entry.suggestedChips));
+      }
+
+      return wrapper;
+    };
+
+    const renderAllMessages = () => {
+      messagesEl.replaceChildren();
+      for (const entry of messages) {
+        messagesEl.appendChild(createMessageNode(entry));
+      }
+      scrollToBottom();
+    };
+
+    const appendMessage = (entry) => {
+      messages = [...messages, entry].slice(-MAX_STORED_MESSAGES);
+      saveStoredMessages(messages);
+      messagesEl.appendChild(createMessageNode(entry));
+      scrollToBottom();
+    };
+
+    const showTyping = () => {
+      removeTyping();
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col items-start';
+      wrap.setAttribute('data-chat-typing', '');
+
+      const bubble = document.createElement('div');
+      bubble.className =
+        'rounded-2xl rounded-bl-sm border border-line bg-canvas px-3.5 py-2 text-xs italic text-ink-mute';
+      bubble.textContent = 'Consultando...';
+
+      wrap.appendChild(bubble);
+      messagesEl.appendChild(wrap);
+      typingNode = wrap;
+      scrollToBottom();
+    };
+
+    const removeTyping = () => {
+      if (typingNode && typingNode.parentNode) {
+        typingNode.parentNode.removeChild(typingNode);
+      }
+      typingNode = null;
+    };
+
+    const setOpen = (nextOpen, returnFocus) => {
+      isOpen = nextOpen;
+      panel.hidden = !nextOpen;
+      panel.classList.toggle('hidden', !nextOpen);
+      panel.classList.toggle('flex', nextOpen);
+      toggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      toggleBtn.setAttribute(
+        'aria-label',
+        nextOpen ? 'Cerrar asistente NÓMADE' : 'Abrir asistente NÓMADE',
+      );
+      if (nextOpen) {
+        scrollToBottom();
+        inputEl.focus();
+      } else if (returnFocus) {
+        toggleBtn.focus();
+      }
+    };
+
+    const buildHistoryPayload = () =>
+      messages
+        .filter((item) => !item.isWelcome)
+        .slice(-MAX_HISTORY_TURNS)
+        .map((item) => ({
+          role: item.role,
+          content: item.content.slice(0, 600),
+        }));
+
+    const fallbackAnswerText = () =>
+      `No pude conectarme en este momento. Probá de nuevo en unos segundos o escribinos directamente a ${contactEmail} y te ayudamos.`;
+
+    const sendChatRequest = async (payload, userDisplayText) => {
+      if (isBusy) return;
+      const epoch = ++requestEpoch;
+
+      appendMessage({
+        role: 'user',
+        content: userDisplayText,
+        products: [],
+        suggestedChips: [],
+      });
+
+      setBusy(true);
+      showTyping();
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+
+        if (epoch !== requestEpoch) return;
+        removeTyping();
+
+        if (response.status === 429) {
+          const answer =
+            data && typeof data.answer === 'string' && data.answer.trim()
+              ? data.answer
+              : `Recibimos varias consultas seguidas. Esperá un momento o escribinos a ${contactEmail}.`;
+          const chips = sanitizeChips(data?.suggestedChips);
+          appendMessage({
+            role: 'assistant',
+            content: answer,
+            products: [],
+            suggestedChips: chips.length > 0 ? chips : initialChips,
+          });
+          return;
+        }
+
+        if (!response.ok || !data || typeof data.answer !== 'string') {
+          appendMessage({
+            role: 'assistant',
+            content: fallbackAnswerText(),
+            products: [],
+            suggestedChips: initialChips,
+          });
+          return;
+        }
+
+        appendMessage({
+          role: 'assistant',
+          content: data.answer,
+          products: sanitizeProducts(data.products),
+          suggestedChips: sanitizeChips(data.suggestedChips),
+        });
+      } catch {
+        if (epoch !== requestEpoch) return;
+        removeTyping();
+        appendMessage({
+          role: 'assistant',
+          content: fallbackAnswerText(),
+          products: [],
+          suggestedChips: initialChips,
+        });
+      } finally {
+        if (epoch === requestEpoch) {
+          removeTyping();
+          setBusy(false);
+          if (isOpen) {
+            inputEl.focus();
+          }
+        }
+      }
+    };
+
+    // Hidratamos la vista inicial desde sessionStorage si ya había conversación.
+    if (messages.length > 1 || !messages[0]?.isWelcome) {
+      renderAllMessages();
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      setOpen(!isOpen, false);
+    });
+
+    closeBtn.addEventListener('click', () => {
+      setOpen(false, true);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      requestEpoch += 1;
+      removeTyping();
+      setBusy(false);
+      clearStoredMessages();
+      messages = [buildWelcomeEntry()];
+      renderAllMessages();
+      if (isOpen) {
+        inputEl.focus();
+      }
+    });
+
+    messagesEl.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const chipBtn = target.closest('button[data-chip-id]');
+      if (!(chipBtn instanceof HTMLButtonElement) || isBusy) return;
+
+      const chipId = chipBtn.dataset.chipId;
+      if (!chipId) return;
+      const known = chipsById.get(chipId);
+      const displayText =
+        chipBtn.dataset.chipQuestion ||
+        known?.question ||
+        chipBtn.textContent?.trim() ||
+        chipId;
+
+      void sendChatRequest({ chipId }, displayText);
+    });
+
+    formEl.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (isBusy) return;
+
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const history = buildHistoryPayload();
+      inputEl.value = '';
+      void sendChatRequest({ message: text, history }, text);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen) {
+        event.preventDefault();
+        setOpen(false, true);
+      }
+    });
+  })();
+</script>

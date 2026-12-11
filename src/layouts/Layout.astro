@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ChatWidget from '../features/chat/components/ChatWidget.astro';
 import { BRAND, getAnnouncement } from '../lib/brand';
 
 interface Props {
@@ -15,6 +16,7 @@ const { title, description = BRAND.description, fullBleed = false } = Astro.prop
 // `Astro.locals` puede llegar vacío/ausente → tratamos todo como "sin sesión".
 const user = Astro.locals?.user ?? null;
 const cartCount = Astro.locals?.cartCount ?? 0;
+const showChatWidget = !(Astro.url?.pathname ?? '').startsWith('/admin');
 ---
 <html lang="es">
   <head>
@@ -68,6 +70,7 @@ const cartCount = Astro.locals?.cartCount ?? 0;
       <slot />
     </main>
     <Footer />
+    {showChatWidget && <ChatWidget />}
     <script is:inline>
       (() => {
         const STORAGE_KEY = 'nomade-theme';

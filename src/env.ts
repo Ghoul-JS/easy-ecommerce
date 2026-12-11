@@ -31,4 +31,6 @@ export const env = parseEnv({
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? viteEnv?.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET:
     process.env.GOOGLE_CLIENT_SECRET ?? viteEnv?.GOOGLE_CLIENT_SECRET,
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY ?? viteEnv?.GEMINI_API_KEY,
+  GEMINI_MODEL: process.env.GEMINI_MODEL ?? viteEnv?.GEMINI_MODEL,
 });
