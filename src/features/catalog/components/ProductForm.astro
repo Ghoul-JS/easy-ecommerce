@@ -1,81 +1,370 @@
 ---
 import type { Product } from '../model';
+import Icon from '../../../components/Icon.astro';
+import ImagePickerModal from '../../media/components/ImagePickerModal.astro';
+import { formatCOP } from '../../../lib/format';
 
 interface Props {
   action: string;
   submitLabel: string;
   product?: Product;
-  /** Campo oculto que distingue edición de baja en el endpoint [id]. */
+  /** Campo oculto que distingue edición de baja en el endpoint [slug]. */
   intent?: 'update';
 }
 
 const { action, submitLabel, product, intent } = Astro.props;
+
+const initialName = product?.name ?? '';
+const initialSlug = product?.slug ?? '';
+const initialDescription = product?.description ?? '';
+const initialPrice = product?.price;
+const initialStock = product?.stock;
+const initialImage = product?.image ?? '';
+
+const previewName = initialName || 'Nombre del producto';
+const previewDescription =
+  initialDescription || 'Descripción breve de la prenda que se verá en la tarjeta.';
+const previewPrice =
+  typeof initialPrice === 'number' && initialPrice > 0 ? formatCOP(initialPrice) : '$ 0';
+const previewStock = typeof initialStock === 'number' ? initialStock : null;
+
+const stockBadgeClass =
+  previewStock === null
+    ? 'badge badge-muted'
+    : previewStock === 0
+      ? 'badge badge-danger'
+      : previewStock <= 5
+        ? 'badge badge-warn'
+        : 'badge badge-ok';
+
+const stockBadgeLabel =
+  previewStock === null
+    ? 'Sin definir'
+    : previewStock === 0
+      ? 'Sin stock'
+      : `${previewStock} u. disponibles`;
 ---
-<form action={action} method="post" class="stack max-w-lg">
-  {intent && <input type="hidden" name="intent" value={intent} />}
-  <div>
-    <label class="label" for="slug">Slug (URL)</label>
-    <input
-      class="field"
-      id="slug"
-      name="slug"
-      required
-      pattern="[a-z0-9]+(-[a-z0-9]+)*"
-      title="Solo letras, números y guiones"
-      placeholder="gorra-bordada"
-      value={product?.slug ?? ''}
-    />
+<div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12" data-product-form-root>
+  {/* Columna izquierda: formulario */}
+  <div class="lg:col-span-8">
+    <form action={action} method="post" class="card p-6 sm:p-8">
+      {intent && <input type="hidden" name="intent" value={intent} />}
+
+      <div class="space-y-6">
+        <div>
+          <label class="label" for="name">Nombre</label>
+          <input
+            class="field"
+            id="name"
+            name="name"
+            required
+            placeholder="Ej.: Remera básica blanca"
+            value={initialName}
+          />
+          <p class="mt-1.5 text-xs text-ink-mute">
+            Usá un nombre claro y descriptivo tal como aparecerá en la tienda.
+          </p>
+        </div>
+
+        <div>
+          <label class="label" for="slug">Slug (URL)</label>
+          <input
+            class="field font-mono text-sm"
+            id="slug"
+            name="slug"
+            required
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            title="Solo letras minúsculas, números y guiones"
+            placeholder="remera-basica-blanca"
+            value={initialSlug}
+          />
+          <p class="mt-1.5 text-xs text-ink-mute">
+            Solo minúsculas, números y guiones. Ruta pública:{' '}
+            <code class="rounded bg-subtle px-1.5 py-0.5 font-mono text-ink-soft" data-preview-slug>
+              /productos/{initialSlug || 'slug-del-producto'}
+            </code>
+          </p>
+        </div>
+
+        <div>
+          <label class="label" for="description">Descripción</label>
+          <textarea
+            class="field resize-y"
+            id="description"
+            name="description"
+            required
+            rows="4"
+            placeholder="Contá detalles de tela, calce y uso recomendado..."
+          >{initialDescription}</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label class="label" for="price">Precio (COP)</label>
+            <input
+              class="field price"
+              id="price"
+              name="price"
+              type="number"
+              min="1"
+              step="1"
+              required
+              placeholder="29900"
+              value={initialPrice ?? ''}
+            />
+            <p class="mt-1.5 text-xs text-ink-mute">
+              Ingresá el valor entero en pesos colombianos, sin puntos ni símbolos.
+            </p>
+          </div>
+
+          <div>
+            <label class="label" for="stock">Stock</label>
+            <input
+              class="field price"
+              id="stock"
+              name="stock"
+              type="number"
+              min="0"
+              step="1"
+              required
+              placeholder="15"
+              value={initialStock ?? ''}
+            />
+            <p class="mt-1.5 text-xs text-ink-mute">
+              Con 5 unidades o menos se marcará como stock bajo; en 0, agotado.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <label class="label mb-0" for="image">Imagen (ruta)</label>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              data-media-open
+            >
+              <Icon name="image" size={15} />
+              <span>Elegir o subir imagen</span>
+            </button>
+          </div>
+          <input
+            class="field font-mono text-sm"
+            id="image"
+            name="image"
+            required
+            placeholder="/img/remera-basica-blanca.jpg"
+            value={initialImage}
+          />
+          <p class="mt-1.5 text-xs text-ink-mute">
+            Elegí una foto de la galería, subí una desde tu PC o pegá una ruta local (<code class="rounded bg-subtle px-1 py-0.5 font-mono">/img/...</code>) o URL completa.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 border-t border-line pt-6">
+          <button class="btn btn-primary" type="submit">
+            <Icon name="check" size={16} />
+            <span>{submitLabel}</span>
+          </button>
+          <a class="btn btn-secondary" href="/admin/productos">
+            Cancelar
+          </a>
+        </div>
+      </div>
+    </form>
   </div>
-  <div>
-    <label class="label" for="name">Nombre</label>
-    <input class="field" id="name" name="name" required value={product?.name ?? ''} />
-  </div>
-  <div>
-    <label class="label" for="description">Descripción</label>
-    <textarea
-      class="field resize-y"
-      id="description"
-      name="description"
-      required
-      rows="4">{product?.description ?? ''}</textarea
-    >
-  </div>
-  <div>
-    <label class="label" for="price">Precio (COP)</label>
-    <input
-      class="field"
-      id="price"
-      name="price"
-      type="number"
-      min="1"
-      step="1"
-      required
-      value={product?.price ?? ''}
-    />
-  </div>
-  <div>
-    <label class="label" for="stock">Stock</label>
-    <input
-      class="field"
-      id="stock"
-      name="stock"
-      type="number"
-      min="0"
-      step="1"
-      required
-      value={product?.stock ?? ''}
-    />
-  </div>
-  <div>
-    <label class="label" for="image">Imagen (ruta)</label>
-    <input
-      class="field"
-      id="image"
-      name="image"
-      required
-      placeholder="/img/gorra.svg"
-      value={product?.image ?? ''}
-    />
-  </div>
-  <button class="btn btn-primary" type="submit">{submitLabel}</button>
-</form>
+
+  {/* Columna derecha: vista previa en vivo */}
+  <aside class="lg:sticky lg:top-24 lg:col-span-4" aria-label="Vista previa del producto">
+    <div class="card p-5">
+      <div class="mb-4 flex items-center justify-between gap-2">
+        <div>
+          <p class="section-kicker">Vista previa</p>
+          <p class="mt-0.5 text-xs text-ink-mute">Así se verá en el catálogo</p>
+        </div>
+        <span class={stockBadgeClass} data-preview-stock>
+          {stockBadgeLabel}
+        </span>
+      </div>
+
+      <article class="overflow-hidden rounded-lg border border-line bg-surface">
+        <div class="relative aspect-[3/4] w-full overflow-hidden bg-subtle">
+          <img
+            src={initialImage || undefined}
+            alt={previewName}
+            data-preview-image
+            class:list={[
+              'h-full w-full object-cover transition-opacity duration-200',
+              !initialImage && 'hidden',
+            ]}
+          />
+          <div
+            data-preview-image-placeholder
+            class:list={[
+              'flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-ink-mute',
+              initialImage && 'hidden',
+            ]}
+          >
+            <Icon name="package" size={28} />
+            <span class="text-xs">Cargá una ruta de imagen para previsualizarla</span>
+          </div>
+
+          <span
+            data-preview-corner-badge
+            class:list={[
+              'badge absolute top-3 left-3',
+              previewStock === 0
+                ? 'badge-muted bg-ink/85 text-canvas border-transparent backdrop-blur-sm'
+                : previewStock !== null && previewStock <= 5
+                  ? 'badge-warn backdrop-blur-sm'
+                  : 'hidden',
+            ]}
+          >
+            {previewStock === 0 ? 'Agotado' : 'Últimas unidades'}
+          </span>
+        </div>
+
+        <div class="space-y-1.5 p-4">
+          <h3 class="truncate text-base font-medium text-ink" data-preview-name>
+            {previewName}
+          </h3>
+          <p class="line-clamp-1 text-xs text-ink-soft" data-preview-description>
+            {previewDescription}
+          </p>
+          <div class="flex items-center justify-between pt-2">
+            <p class="price text-base font-semibold text-ink" data-preview-price>
+              {previewPrice}
+            </p>
+            <span class="text-xs font-medium text-ink-mute">Ver detalle →</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </aside>
+
+  <ImagePickerModal />
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-product-form-root]');
+    if (!root) return;
+
+    const nameInput = root.querySelector('#name');
+    const slugInput = root.querySelector('#slug');
+    const descInput = root.querySelector('#description');
+    const priceInput = root.querySelector('#price');
+    const stockInput = root.querySelector('#stock');
+    const imageInput = root.querySelector('#image');
+
+    const previewName = root.querySelector('[data-preview-name]');
+    const previewSlug = root.querySelector('[data-preview-slug]');
+    const previewDesc = root.querySelector('[data-preview-description]');
+    const previewPrice = root.querySelector('[data-preview-price]');
+    const previewStock = root.querySelector('[data-preview-stock]');
+    const previewCornerBadge = root.querySelector('[data-preview-corner-badge]');
+    const previewImg = root.querySelector('[data-preview-image]');
+    const previewPlaceholder = root.querySelector('[data-preview-image-placeholder]');
+
+    const cop = new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0,
+    });
+
+    const syncName = () => {
+      if (!nameInput || !previewName) return;
+      const val = nameInput.value.trim();
+      previewName.textContent = val || 'Nombre del producto';
+      if (previewImg) previewImg.alt = val || 'Nombre del producto';
+    };
+
+    const syncSlug = () => {
+      if (!slugInput || !previewSlug) return;
+      const val = slugInput.value.trim();
+      previewSlug.textContent = `/productos/${val || 'slug-del-producto'}`;
+    };
+
+    const syncDesc = () => {
+      if (!descInput || !previewDesc) return;
+      const val = descInput.value.trim();
+      previewDesc.textContent =
+        val || 'Descripción breve de la prenda que se verá en la tarjeta.';
+    };
+
+    const syncPrice = () => {
+      if (!priceInput || !previewPrice) return;
+      const num = Number(priceInput.value);
+      previewPrice.textContent = Number.isFinite(num) && num > 0 ? cop.format(num) : '$ 0';
+    };
+
+    const syncStock = () => {
+      if (!stockInput || !previewStock || !previewCornerBadge) return;
+      const raw = stockInput.value.trim();
+      if (raw === '') {
+        previewStock.className = 'badge badge-muted';
+        previewStock.textContent = 'Sin definir';
+        previewCornerBadge.className = 'badge absolute top-3 left-3 hidden';
+        return;
+      }
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) return;
+
+      if (num === 0) {
+        previewStock.className = 'badge badge-danger';
+        previewStock.textContent = 'Sin stock';
+        previewCornerBadge.className =
+          'badge badge-muted absolute top-3 left-3 bg-ink/85 text-canvas border-transparent backdrop-blur-sm';
+        previewCornerBadge.textContent = 'Agotado';
+      } else if (num <= 5) {
+        previewStock.className = 'badge badge-warn price';
+        previewStock.textContent = `${Math.floor(num)} u. disponibles`;
+        previewCornerBadge.className = 'badge badge-warn absolute top-3 left-3 backdrop-blur-sm';
+        previewCornerBadge.textContent = 'Últimas unidades';
+      } else {
+        previewStock.className = 'badge badge-ok price';
+        previewStock.textContent = `${Math.floor(num)} u. disponibles`;
+        previewCornerBadge.className = 'badge absolute top-3 left-3 hidden';
+      }
+    };
+
+    const showPlaceholder = () => {
+      if (previewImg) previewImg.classList.add('hidden');
+      if (previewPlaceholder) previewPlaceholder.classList.remove('hidden');
+    };
+
+    const showImage = () => {
+      if (previewImg) previewImg.classList.remove('hidden');
+      if (previewPlaceholder) previewPlaceholder.classList.add('hidden');
+    };
+
+    const syncImage = () => {
+      if (!imageInput || !previewImg) return;
+      const src = imageInput.value.trim();
+      if (!src) {
+        previewImg.removeAttribute('src');
+        showPlaceholder();
+        return;
+      }
+      previewImg.src = src;
+      if (previewImg.complete && previewImg.naturalWidth > 0) {
+        showImage();
+      }
+    };
+
+    if (previewImg) {
+      previewImg.addEventListener('load', showImage);
+      previewImg.addEventListener('error', showPlaceholder);
+      if (previewImg.getAttribute('src') && previewImg.complete && previewImg.naturalWidth === 0) {
+        showPlaceholder();
+      }
+    }
+
+    nameInput?.addEventListener('input', syncName);
+    slugInput?.addEventListener('input', syncSlug);
+    descInput?.addEventListener('input', syncDesc);
+    priceInput?.addEventListener('input', syncPrice);
+    stockInput?.addEventListener('input', syncStock);
+    imageInput?.addEventListener('input', syncImage);
+  })();
+</script>

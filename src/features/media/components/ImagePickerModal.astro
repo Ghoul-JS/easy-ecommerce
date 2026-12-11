@@ -1,0 +1,723 @@
+---
+import Icon from '../../../components/Icon.astro';
+---
+
+<dialog
+  class="media-dialog"
+  data-media-modal
+  aria-labelledby="media-modal-title"
+  aria-describedby="media-modal-subtitle"
+>
+  <div class="flex min-h-0 flex-1 flex-col">
+    {/* Cabecera */}
+    <header class="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+      <div>
+        <p class="section-kicker mb-1">Biblioteca de medios</p>
+        <h2 id="media-modal-title" class="font-display text-2xl text-ink sm:text-3xl">
+          Imagen del producto
+        </h2>
+        <p id="media-modal-subtitle" class="mt-1 text-sm text-ink-soft">
+          Elegí una imagen de tu galería o subí una nueva desde tu PC.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm -mr-2 -mt-1 px-2 text-ink-mute hover:text-ink"
+        aria-label="Cerrar selector de imágenes"
+        data-media-close
+      >
+        <Icon name="x" size={18} />
+      </button>
+    </header>
+
+    {/* Pestañas */}
+    <div
+      role="tablist"
+      aria-label="Opciones de imagen"
+      class="flex items-center gap-6 border-b border-line bg-subtle/40 px-6"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="media-tab-gallery"
+        aria-selected="true"
+        aria-controls="media-panel-gallery"
+        data-media-tab="gallery"
+        class="inline-flex cursor-pointer items-center gap-2 border-b-2 border-ink py-3 text-sm font-medium text-ink transition-colors"
+      >
+        <Icon name="image" size={16} />
+        <span>Galería</span>
+        <span class="badge badge-muted price text-[11px]" data-media-count>0</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="media-tab-upload"
+        aria-selected="false"
+        aria-controls="media-panel-upload"
+        data-media-tab="upload"
+        class="inline-flex cursor-pointer items-center gap-2 border-b-2 border-transparent py-3 text-sm font-medium text-ink-mute transition-colors hover:text-ink"
+      >
+        <Icon name="upload" size={16} />
+        <span>Subir desde tu PC</span>
+      </button>
+    </div>
+
+    {/* Panel: Galería */}
+    <section
+      id="media-panel-gallery"
+      role="tabpanel"
+      aria-labelledby="media-tab-gallery"
+      data-media-panel="gallery"
+      class="flex min-h-0 flex-1 flex-col"
+    >
+      <div class="border-b border-line bg-surface px-6 py-3.5">
+        <div class="relative">
+          <span
+            class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-mute"
+            aria-hidden="true"
+          >
+            <Icon name="search" size={16} />
+          </span>
+          <input
+            type="search"
+            class="field pl-9 text-sm"
+            placeholder="Buscar por nombre..."
+            aria-label="Buscar imagen por nombre"
+            autocomplete="off"
+            data-media-search
+          />
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <p class="alert-error mb-4 hidden max-w-none" role="alert" data-media-gallery-error></p>
+
+        {/* Estado de carga */}
+        <div
+          class="flex flex-col items-center justify-center gap-3 py-12 text-center text-ink-mute"
+          data-media-loading
+        >
+          <div class="h-6 w-6 animate-spin rounded-full border-2 border-line-strong border-t-ink"></div>
+          <p class="text-sm">Cargando galería de imágenes...</p>
+        </div>
+
+        {/* Grilla de miniaturas */}
+        <div
+          class="hidden grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+          data-media-grid
+        ></div>
+
+        {/* Estado vacío */}
+        <div
+          class="hidden flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-line-strong bg-subtle/40 px-6 py-12 text-center"
+          data-media-empty
+        >
+          <div class="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-mute shadow-soft">
+            <Icon name="image" size={20} />
+          </div>
+          <div>
+            <p class="text-sm font-medium text-ink" data-media-empty-title>
+              Todavía no hay imágenes disponibles
+            </p>
+            <p class="mt-1 text-xs text-ink-mute" data-media-empty-hint>
+              Subí una foto desde tu computadora para usarla en tus productos.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm mt-1"
+            data-media-go-upload
+          >
+            <Icon name="upload" size={15} />
+            <span>Subir desde tu PC</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-subtle/40 px-6 py-4">
+        <p class="min-w-0 flex-1 truncate text-xs text-ink-soft" data-media-selected-label>
+          Elegí una imagen de la galería
+        </p>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="btn btn-secondary btn-sm" data-media-close>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            disabled
+            data-media-confirm
+          >
+            <Icon name="check" size={15} />
+            <span>Usar imagen</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    {/* Panel: Subir desde tu PC */}
+    <section
+      id="media-panel-upload"
+      role="tabpanel"
+      aria-labelledby="media-tab-upload"
+      data-media-panel="upload"
+      class="hidden min-h-0 flex-1 flex-col"
+    >
+      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <p class="alert-error mb-4 hidden max-w-none" role="alert" data-media-upload-error></p>
+
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          class="sr-only"
+          data-media-file-input
+        />
+
+        {/* Dropzone */}
+        <div
+          data-media-dropzone
+          class="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-line-strong bg-subtle/40 px-6 py-12 text-center transition-colors hover:border-ink-mute hover:bg-subtle/70"
+        >
+          <div class="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-soft">
+            <Icon name="upload" size={20} />
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-ink">
+              Arrastrá tu imagen acá o seleccionala desde tu PC
+            </p>
+            <p class="text-xs text-ink-mute">JPG, PNG o WebP · Máximo 5 MB</p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm mt-1"
+            data-media-pick-file
+          >
+            <Icon name="image" size={15} />
+            <span>Elegir archivo</span>
+          </button>
+        </div>
+
+        {/* Vista previa local del archivo seleccionado */}
+        <div
+          data-media-preview-card
+          class="hidden rounded-lg border border-line bg-subtle/30 p-4 sm:p-5"
+        >
+          <div class="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+            <div class="aspect-[3/4] w-36 shrink-0 overflow-hidden rounded-lg border border-line bg-subtle">
+              <img
+                alt="Vista previa de la imagen seleccionada"
+                class="h-full w-full object-cover"
+                data-media-upload-preview
+              />
+            </div>
+
+            <div class="min-w-0 flex-1 space-y-2.5">
+              <div>
+                <span class="badge badge-ok">Lista para subir</span>
+              </div>
+              <p
+                class="truncate text-sm font-medium text-ink"
+                data-media-upload-filename
+              ></p>
+              <p class="price text-xs text-ink-mute" data-media-upload-meta></p>
+              <p class="text-xs text-ink-soft">
+                Al subirla se guardará en tu galería y se asignará automáticamente a este producto.
+              </p>
+              <div class="pt-1">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  data-media-change-file
+                >
+                  Cambiar archivo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-subtle/40 px-6 py-4">
+        <p class="text-xs text-ink-mute">JPG, PNG o WebP · Máximo 5 MB</p>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="btn btn-secondary btn-sm" data-media-close>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            disabled
+            data-media-upload-submit
+          >
+            <Icon name="upload" size={15} />
+            <span data-media-upload-submit-label>Subir y usar imagen</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-product-form-root]');
+    if (!root) return;
+
+    const dialog = root.querySelector('[data-media-modal]');
+    const imageInput = root.querySelector('#image');
+    const openTriggers = root.querySelectorAll('[data-media-open]');
+    if (!dialog || !imageInput || openTriggers.length === 0) return;
+
+    const MAX_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    const ALLOWED_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
+
+    const closeButtons = dialog.querySelectorAll('[data-media-close]');
+    const tabButtons = dialog.querySelectorAll('[data-media-tab]');
+    const galleryPanel = dialog.querySelector('[data-media-panel="gallery"]');
+    const uploadPanel = dialog.querySelector('[data-media-panel="upload"]');
+
+    const countBadge = dialog.querySelector('[data-media-count]');
+    const searchInput = dialog.querySelector('[data-media-search]');
+    const galleryError = dialog.querySelector('[data-media-gallery-error]');
+    const loadingBox = dialog.querySelector('[data-media-loading]');
+    const grid = dialog.querySelector('[data-media-grid]');
+    const emptyBox = dialog.querySelector('[data-media-empty]');
+    const emptyTitle = dialog.querySelector('[data-media-empty-title]');
+    const emptyHint = dialog.querySelector('[data-media-empty-hint]');
+    const goUploadBtn = dialog.querySelector('[data-media-go-upload]');
+    const selectedLabel = dialog.querySelector('[data-media-selected-label]');
+    const confirmBtn = dialog.querySelector('[data-media-confirm]');
+
+    const uploadError = dialog.querySelector('[data-media-upload-error]');
+    const fileInput = dialog.querySelector('[data-media-file-input]');
+    const dropzone = dialog.querySelector('[data-media-dropzone]');
+    const pickFileBtn = dialog.querySelector('[data-media-pick-file]');
+    const previewCard = dialog.querySelector('[data-media-preview-card]');
+    const uploadPreviewImg = dialog.querySelector('[data-media-upload-preview]');
+    const uploadFilename = dialog.querySelector('[data-media-upload-filename]');
+    const uploadMeta = dialog.querySelector('[data-media-upload-meta]');
+    const changeFileBtn = dialog.querySelector('[data-media-change-file]');
+    const uploadSubmitBtn = dialog.querySelector('[data-media-upload-submit]');
+    const uploadSubmitLabel = dialog.querySelector('[data-media-upload-submit-label]');
+
+    let items = [];
+    let selectedUrl = '';
+    let pendingFile = null;
+    let pendingPreviewUrl = '';
+    let isUploading = false;
+
+    const formatBytes = (bytes) => {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+    };
+
+    const showAlert = (el, message) => {
+      if (!el) return;
+      if (!message) {
+        el.textContent = '';
+        el.classList.add('hidden');
+      } else {
+        el.textContent = message;
+        el.classList.remove('hidden');
+      }
+    };
+
+    const revokePendingPreview = () => {
+      if (pendingPreviewUrl) {
+        URL.revokeObjectURL(pendingPreviewUrl);
+        pendingPreviewUrl = '';
+      }
+    };
+
+    const resetUploadState = () => {
+      revokePendingPreview();
+      pendingFile = null;
+      if (fileInput) fileInput.value = '';
+      if (uploadPreviewImg) uploadPreviewImg.removeAttribute('src');
+      if (previewCard) previewCard.classList.add('hidden');
+      if (dropzone) dropzone.classList.remove('hidden');
+      if (uploadSubmitBtn) uploadSubmitBtn.disabled = true;
+      if (uploadSubmitLabel) uploadSubmitLabel.textContent = 'Subir y usar imagen';
+      showAlert(uploadError, '');
+    };
+
+    const setActiveTab = (tab) => {
+      tabButtons.forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-media-tab') === tab;
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        btn.classList.toggle('border-ink', isCurrent);
+        btn.classList.toggle('text-ink', isCurrent);
+        btn.classList.toggle('border-transparent', !isCurrent);
+        btn.classList.toggle('text-ink-mute', !isCurrent);
+      });
+
+      if (galleryPanel) {
+        galleryPanel.classList.toggle('hidden', tab !== 'gallery');
+        galleryPanel.classList.toggle('flex', tab === 'gallery');
+      }
+      if (uploadPanel) {
+        uploadPanel.classList.toggle('hidden', tab !== 'upload');
+        uploadPanel.classList.toggle('flex', tab === 'upload');
+      }
+    };
+
+    const applySelectedImage = (url) => {
+      imageInput.value = url;
+      imageInput.dispatchEvent(new Event('input', { bubbles: true }));
+      dialog.close();
+    };
+
+    const updateSelectionFooter = () => {
+      const selectedItem = items.find((item) => item.url === selectedUrl) || null;
+      if (confirmBtn) confirmBtn.disabled = !selectedItem;
+      if (selectedLabel) {
+        selectedLabel.textContent = selectedItem
+          ? `Seleccionada: ${selectedItem.name}`
+          : 'Elegí una imagen de la galería';
+      }
+    };
+
+    const createCheckIconSvg = () => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', '13');
+      svg.setAttribute('height', '13');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2.5');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', 'M20 6 9 17l-5-5');
+      svg.appendChild(path);
+      return svg;
+    };
+
+    const renderGallery = () => {
+      if (!grid || !emptyBox) return;
+
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      const filtered = query
+        ? items.filter((item) => item.name.toLowerCase().includes(query))
+        : items;
+
+      if (countBadge) countBadge.textContent = String(items.length);
+
+      grid.textContent = '';
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        grid.classList.remove('grid');
+        emptyBox.classList.remove('hidden');
+        emptyBox.classList.add('flex');
+
+        if (emptyTitle && emptyHint) {
+          if (items.length === 0) {
+            emptyTitle.textContent = 'Todavía no hay imágenes disponibles';
+            emptyHint.textContent =
+              'Subí una foto desde tu computadora para usarla en tus productos.';
+          } else {
+            emptyTitle.textContent = 'No encontramos imágenes con ese nombre';
+            emptyHint.textContent = 'Probá con otro término o subí una nueva imagen desde tu PC.';
+          }
+        }
+        updateSelectionFooter();
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      emptyBox.classList.remove('flex');
+      grid.classList.remove('hidden');
+      grid.classList.add('grid');
+
+      const fragment = document.createDocumentFragment();
+
+      filtered.forEach((item) => {
+        const isSelected = item.url === selectedUrl;
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        tile.title = item.name;
+        tile.className = [
+          'group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border text-left transition-all',
+          isSelected
+            ? 'border-ink ring-2 ring-ink bg-subtle/40'
+            : 'border-line bg-surface hover:border-line-strong',
+        ].join(' ');
+
+        const mediaBox = document.createElement('div');
+        mediaBox.className = 'relative aspect-[3/4] w-full overflow-hidden bg-subtle';
+
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.name;
+        img.loading = 'lazy';
+        img.className =
+          'h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]';
+        mediaBox.appendChild(img);
+
+        const sourceBadge = document.createElement('span');
+        sourceBadge.className =
+          item.source === 'upload'
+            ? 'badge absolute top-2 left-2 border-transparent bg-ink/85 text-[11px] text-canvas backdrop-blur-sm'
+            : 'badge absolute top-2 left-2 border-line bg-surface/90 text-[11px] text-ink backdrop-blur-sm';
+        sourceBadge.textContent = item.source === 'upload' ? 'Subida' : 'Catálogo';
+        mediaBox.appendChild(sourceBadge);
+
+        if (isSelected) {
+          const checkBadge = document.createElement('span');
+          checkBadge.className =
+            'absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-canvas shadow-soft';
+          checkBadge.appendChild(createCheckIconSvg());
+          mediaBox.appendChild(checkBadge);
+        }
+
+        const caption = document.createElement('div');
+        caption.className = 'flex items-center justify-between gap-2 px-2.5 py-2';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'truncate font-mono text-[11px] text-ink-soft';
+        nameEl.textContent = item.name;
+        caption.appendChild(nameEl);
+
+        tile.appendChild(mediaBox);
+        tile.appendChild(caption);
+
+        tile.addEventListener('click', () => {
+          selectedUrl = item.url;
+          renderGallery();
+        });
+
+        tile.addEventListener('dblclick', () => {
+          applySelectedImage(item.url);
+        });
+
+        fragment.appendChild(tile);
+      });
+
+      grid.appendChild(fragment);
+      updateSelectionFooter();
+    };
+
+    const loadGallery = async () => {
+      showAlert(galleryError, '');
+      if (loadingBox) loadingBox.classList.remove('hidden');
+      if (grid) {
+        grid.classList.add('hidden');
+        grid.classList.remove('grid');
+      }
+      if (emptyBox) {
+        emptyBox.classList.add('hidden');
+        emptyBox.classList.remove('flex');
+      }
+
+      try {
+        const response = await fetch('/api/admin/imagenes', {
+          headers: { Accept: 'application/json' },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.error || 'No pudimos cargar la galería de imágenes.');
+        }
+
+        items = Array.isArray(data.items) ? data.items : [];
+        const currentValue = imageInput.value.trim();
+        if (currentValue && items.some((item) => item.url === currentValue)) {
+          selectedUrl = currentValue;
+        } else if (!items.some((item) => item.url === selectedUrl)) {
+          selectedUrl = '';
+        }
+      } catch (err) {
+        showAlert(
+          galleryError,
+          err instanceof Error ? err.message : 'No pudimos cargar la galería de imágenes.',
+        );
+      } finally {
+        if (loadingBox) loadingBox.classList.add('hidden');
+        renderGallery();
+      }
+    };
+
+    const handlePickedFile = (file) => {
+      showAlert(uploadError, '');
+      if (!file) return;
+
+      const hasAllowedMime = file.type ? ALLOWED_MIMES.has(file.type) : ALLOWED_EXT_RE.test(file.name);
+      if (!hasAllowedMime) {
+        resetUploadState();
+        showAlert(uploadError, 'Formato no permitido. Elegí una imagen JPG, PNG o WebP.');
+        return;
+      }
+
+      if (file.size === 0) {
+        resetUploadState();
+        showAlert(uploadError, 'El archivo seleccionado está vacío.');
+        return;
+      }
+
+      if (file.size > MAX_BYTES) {
+        resetUploadState();
+        showAlert(uploadError, 'La imagen supera el máximo permitido de 5 MB.');
+        return;
+      }
+
+      revokePendingPreview();
+      pendingFile = file;
+      pendingPreviewUrl = URL.createObjectURL(file);
+
+      if (uploadPreviewImg) uploadPreviewImg.src = pendingPreviewUrl;
+      if (uploadFilename) uploadFilename.textContent = file.name;
+      if (uploadMeta) {
+        const formatLabel = file.type ? file.type.replace('image/', '').toUpperCase() : 'IMAGEN';
+        uploadMeta.textContent = `${formatLabel} · ${formatBytes(file.size)}`;
+      }
+      if (dropzone) dropzone.classList.add('hidden');
+      if (previewCard) previewCard.classList.remove('hidden');
+      if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
+    };
+
+    const uploadPendingFile = async () => {
+      if (!pendingFile || isUploading) return;
+      isUploading = true;
+      showAlert(uploadError, '');
+      if (uploadSubmitBtn) uploadSubmitBtn.disabled = true;
+      if (uploadSubmitLabel) uploadSubmitLabel.textContent = 'Subiendo...';
+
+      try {
+        const body = new FormData();
+        body.append('file', pendingFile);
+
+        const response = await fetch('/api/admin/imagenes', {
+          method: 'POST',
+          body,
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.item) {
+          throw new Error(data.error || 'No pudimos subir la imagen. Intentá de nuevo.');
+        }
+
+        const created = data.item;
+        items = [created, ...items.filter((item) => item.url !== created.url)];
+        selectedUrl = created.url;
+        if (countBadge) countBadge.textContent = String(items.length);
+
+        applySelectedImage(created.url);
+        resetUploadState();
+      } catch (err) {
+        showAlert(
+          uploadError,
+          err instanceof Error ? err.message : 'No pudimos subir la imagen. Intentá de nuevo.',
+        );
+        if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
+        if (uploadSubmitLabel) uploadSubmitLabel.textContent = 'Subir y usar imagen';
+      } finally {
+        isUploading = false;
+      }
+    };
+
+    openTriggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        resetUploadState();
+        setActiveTab('gallery');
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+        void loadGallery();
+      });
+    });
+
+    closeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dialog.close();
+      });
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      resetUploadState();
+      showAlert(galleryError, '');
+    });
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTab = btn.getAttribute('data-media-tab');
+        if (nextTab === 'gallery' || nextTab === 'upload') {
+          setActiveTab(nextTab);
+        }
+      });
+    });
+
+    goUploadBtn?.addEventListener('click', () => {
+      setActiveTab('upload');
+    });
+
+    searchInput?.addEventListener('input', () => {
+      renderGallery();
+    });
+
+    confirmBtn?.addEventListener('click', () => {
+      if (selectedUrl) {
+        applySelectedImage(selectedUrl);
+      }
+    });
+
+    pickFileBtn?.addEventListener('click', () => {
+      fileInput?.click();
+    });
+
+    changeFileBtn?.addEventListener('click', () => {
+      fileInput?.click();
+    });
+
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (file) handlePickedFile(file);
+    });
+
+    if (dropzone) {
+      const setDragActive = (active) => {
+        dropzone.classList.toggle('border-ink', active);
+        dropzone.classList.toggle('bg-subtle', active);
+      };
+
+      dropzone.addEventListener('dragenter', (event) => {
+        event.preventDefault();
+        setDragActive(true);
+      });
+
+      dropzone.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        setDragActive(true);
+      });
+
+      dropzone.addEventListener('dragleave', (event) => {
+        if (!dropzone.contains(event.relatedTarget)) {
+          setDragActive(false);
+        }
+      });
+
+      dropzone.addEventListener('drop', (event) => {
+        event.preventDefault();
+        setDragActive(false);
+        const file = event.dataTransfer?.files?.[0];
+        if (file) handlePickedFile(file);
+      });
+    }
+
+    uploadSubmitBtn?.addEventListener('click', () => {
+      void uploadPendingFile();
+    });
+  })();
+</script>
