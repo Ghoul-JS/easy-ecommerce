@@ -4,14 +4,22 @@ export type Role = 'customer' | 'admin';
 
 export interface User {
   email: string;
-  passwordHash: string;
+  passwordHash?: string;
+  googleId?: string;
   role: Role;
 }
 
 const userSchema = new Schema<User>(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true, select: false },
+    passwordHash: {
+      type: String,
+      required: function (this: User) {
+        return !this.googleId;
+      },
+      select: false,
+    },
+    googleId: { type: String, unique: true, sparse: true, trim: true },
     role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
   },
   {

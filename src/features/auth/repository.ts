@@ -5,7 +5,8 @@ function normalize(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export type UserWithHash = User & { _id: unknown };
+export type UserRecord = User & { _id: unknown };
+export type UserWithHash = UserRecord;
 
 export async function findByEmail(email: string): Promise<UserWithHash | null> {
   await connectDB();
@@ -16,14 +17,42 @@ export async function findByEmail(email: string): Promise<UserWithHash | null> {
     .exec();
 }
 
-export async function findById(id: string): Promise<User | null> {
+export async function findByGoogleId(googleId: string): Promise<UserRecord | null> {
+  await connectDB();
+  return UserModel.findOne({ googleId: googleId.trim() }).lean().exec();
+}
+
+export async function findById(id: string): Promise<UserRecord | null> {
   await connectDB();
   return UserModel.findById(id).lean().exec();
 }
 
-export async function create(email: string, passwordHash: string): Promise<User & { _id: unknown }> {
+export async function create(email: string, passwordHash: string): Promise<UserRecord> {
   await connectDB();
   return UserModel.create({ email: normalize(email), passwordHash });
+}
+
+export async function createWithGoogle(email: string, googleId: string): Promise<UserRecord> {
+  await connectDB();
+  return UserModel.create({
+    email: normalize(email),
+    googleId: googleId.trim(),
+    role: 'customer',
+  });
+}
+
+export async function linkGoogleId(
+  userId: string,
+  googleId: string,
+): Promise<UserRecord | null> {
+  await connectDB();
+  return UserModel.findByIdAndUpdate(
+    userId,
+    { $set: { googleId: googleId.trim() } },
+    { returnDocument: 'after' },
+  )
+    .lean()
+    .exec();
 }
 
 /**

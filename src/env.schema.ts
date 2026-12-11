@@ -26,6 +26,9 @@ const envSchema = z.object({
   SHIPPING_COST_COP: z.coerce.number().int().min(0).default(10_000),
   // URL base pública para redirect-url / back_urls / webhooks de la pasarela.
   APP_URL: z.url().default('http://localhost:4321'),
+  // Google OAuth 2.0 (opcional; si falta cualquiera, el login con Google informa que no está configurado).
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

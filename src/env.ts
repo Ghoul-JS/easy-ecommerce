@@ -28,4 +28,7 @@ export const env = parseEnv({
   MP_WEBHOOK_SECRET: process.env.MP_WEBHOOK_SECRET ?? viteEnv?.MP_WEBHOOK_SECRET,
   SHIPPING_COST_COP: process.env.SHIPPING_COST_COP ?? viteEnv?.SHIPPING_COST_COP,
   APP_URL: process.env.APP_URL ?? viteEnv?.APP_URL,
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? viteEnv?.GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET:
+    process.env.GOOGLE_CLIENT_SECRET ?? viteEnv?.GOOGLE_CLIENT_SECRET,
 });
