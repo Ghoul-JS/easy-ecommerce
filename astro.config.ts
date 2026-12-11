@@ -8,7 +8,8 @@ const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 const useUpstashSession = Boolean(
   process.env.VERCEL ||
-    (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN),
+    (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) ||
+    (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
 );
 
 // https://astro.build/config
@@ -18,10 +19,14 @@ export default defineConfig({
   session: {
     ttl: SESSION_TTL_SECONDS,
     driver: useUpstashSession
-      ? // Never pass url/token literals here: unstorage reads UPSTASH_REDIS_REST_URL
-        // and UPSTASH_REDIS_REST_TOKEN from process.env at runtime so secrets are
-        // never serialized into Astro's build manifest.
-        sessionDrivers.upstash({ base: 'session', ttl: SESSION_TTL_SECONDS })
+      ? {
+          // Never pass url/token literals here: our custom driver resolves
+          // UPSTASH_REDIS_REST_* or Vercel Marketplace KV_REST_API_* lazily
+          // from process.env at request runtime so secrets are never baked
+          // into Astro's build manifest.
+          entrypoint: new URL('./src/lib/upstash-session-driver.ts', import.meta.url),
+          config: { base: 'session', ttl: SESSION_TTL_SECONDS },
+        }
       : sessionDrivers.fsLite({ base: '.astro/sessions' }),
   },
   integrations: [failFastEnv()],

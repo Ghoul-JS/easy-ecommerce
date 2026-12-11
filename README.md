@@ -28,7 +28,7 @@ El proyecto sigue **Screaming Architecture** (organizado por dominio de negocio 
 - **Puerto `PaymentsGateway`** (`src/features/payments/gateway.ts`): el servicio de órdenes depende exclusivamente de esta interfaz (`createPreference`, `getPayment`). Las implementaciones concretas viven en `wompi-gateway.ts` (por defecto), `mp-gateway.ts` (alternativa) y `fake-gateway.ts` (tests). El proveedor activo se resuelve vía `PAYMENT_PROVIDER`.
 - **Puerto `MediaStorage`** (`src/features/media/storage.ts`): abstrae el listado, guardado y lectura de imágenes del catálogo (`list`, `save`, `readUpload`). Hoy incluye el adaptador local `createLocalMediaStorage` (con validación real de *magic bytes* y protección contra *path traversal*), listo para sustituirse por Cloudinary, S3 o Vercel Blob sin tocar las rutas ni la UI.
 - **Conexión DB resiliente** (`src/lib/db.ts`): caché de promesa única por proceso con `serverSelectionTimeoutMS: 10_000` y limpieza automática ante errores para evitar envenenar instancias serverless calientes.
-- **Sesiones híbridas** (`astro.config.ts`): usa `sessionDrivers.upstash` automáticamente en Vercel (o cuando `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` están definidos, leyendo las credenciales solo en runtime) y cae a `sessionDrivers.fsLite` en desarrollo local sin necesidad de levantar Redis.
+- **Sesiones híbridas** (`astro.config.ts`, `src/lib/upstash-session-driver.ts`): usa nuestro driver custom de Upstash Redis automáticamente en Vercel (o cuando están definidas `UPSTASH_REDIS_REST_*` o `KV_REST_API_*`, resolviendo las credenciales de forma perezosa solo en runtime) y cae a `sessionDrivers.fsLite` en desarrollo local sin necesidad de levantar Redis.
 
 ### Estructura del repositorio
 
@@ -101,8 +101,8 @@ Copiá `.env.example` a `.env` para trabajar en local. La validación con Zod (`
 | Variable | Requerida | Default | Descripción |
 | --- | --- | --- | --- |
 | `MONGODB_URI` | Sí | — | Connection string de MongoDB Atlas o instancia MongoDB 6+ |
-| `UPSTASH_REDIS_REST_URL` | Solo en Vercel | — | URL REST de Upstash Redis para sesiones (en dev local usa `fsLite`) |
-| `UPSTASH_REDIS_REST_TOKEN` | Solo en Vercel | — | Token REST de Upstash Redis para sesiones |
+| `UPSTASH_REDIS_REST_URL` / `KV_REST_API_URL` | Solo en Vercel | — | URL REST de Upstash Redis para sesiones (Vercel Marketplace inyecta `KV_REST_API_URL`; ambos prefijos se soportan automáticamente; en dev local usa `fsLite`) |
+| `UPSTASH_REDIS_REST_TOKEN` / `KV_REST_API_TOKEN` | Solo en Vercel | — | Token REST de Upstash Redis para sesiones (Vercel Marketplace inyecta `KV_REST_API_TOKEN`; ambos prefijos se soportan automáticamente) |
 | `ADMIN_EMAIL` | Opcional (`seed`) | — | Email del usuario administrador a crear/promover en `npm run seed` |
 | `ADMIN_PASSWORD` | Opcional (`seed`) | — | Contraseña del admin (mínimo 8 caracteres) |
 | `PAYMENT_PROVIDER` | No | `wompi` | Pasarela activa: `wompi` o `mercadopago` |
@@ -199,10 +199,8 @@ Los tests sobrescriben `MONGODB_URI` y las credenciales de pasarela desde `vites
 ### 2. Provisionar Upstash Redis para sesiones
 
 1. En el dashboard de tu proyecto en Vercel, abrí la pestaña **Storage** (o **Integrations / Marketplace**) y agregá **Upstash Redis**.
-2. Al vincular la base al proyecto, Vercel inyectará automáticamente:
-   - `UPSTASH_REDIS_REST_URL`
-   - `UPSTASH_REDIS_REST_TOKEN`
-3. `astro.config.ts` detecta `process.env.VERCEL` y activa `sessionDrivers.upstash({ base: 'session', ttl: 604800 })` sin incluir ningún secreto en el bundle compilado.
+2. Al vincular la base al proyecto vía Vercel Marketplace, Vercel inyectará automáticamente `KV_REST_API_URL` y `KV_REST_API_TOKEN` (también se soportan `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` si configurás Upstash manualmente).
+3. `astro.config.ts` detecta `process.env.VERCEL` (o cualquiera de los dos pares de credenciales) y activa `src/lib/upstash-session-driver.ts` (`{ base: 'session', ttl: 604800 }`), resolviendo las credenciales en runtime sin incluir ningún secreto en el bundle compilado.
 
 ### 3. Configurar MongoDB Atlas Network Access
 

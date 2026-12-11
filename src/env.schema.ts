@@ -3,8 +3,11 @@ import { z } from 'zod';
 const envSchema = z.object({
   MONGODB_URI: z.string().min(1),
   // Upstash Redis para sesiones en Vercel (opcional en dev local: usa fsLite).
+  // Soporta tanto UPSTASH_REDIS_REST_* como KV_REST_API_* (inyectadas por Vercel Marketplace).
   UPSTASH_REDIS_REST_URL: z.url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+  KV_REST_API_URL: z.url().optional(),
+  KV_REST_API_TOKEN: z.string().min(1).optional(),
   // Pasarela de pagos activa: Wompi (Colombia) por defecto; Mercado Pago opcional.
   PAYMENT_PROVIDER: z.enum(['wompi', 'mercadopago']).default('wompi'),
   // Credenciales de Wompi (privadas salvo PUBLIC_KEY; se validan al iniciar checkout).
