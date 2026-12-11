@@ -2,6 +2,7 @@
  * Sistema de diseño Editorial Minimalista (NÓMADE) — Tailwind CSS v4 (CSS-first).
  */
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   /* ---------- Tipografía ---------- */
@@ -21,6 +22,10 @@
   --color-ink: #181715;
   --color-ink-soft: #57534e;
   --color-ink-mute: #78716c;
+
+  /* ---------- Banner superior ---------- */
+  --color-banner-bg: #181715;
+  --color-banner-ink: #faf9f7;
 
   /* ---------- Marca: carbón editorial anclado en #181715 ---------- */
   --color-brand-50: #f3f1ed;
@@ -44,13 +49,17 @@
   /* ---------- Colores semánticos desaturados ---------- */
   --color-ok-50: #ecf7f1;
   --color-ok-100: #d4eee0;
+  --color-ok-200: #b2dfc6;
   --color-ok-500: #2e8b63;
   --color-ok-600: #1e6b4b;
+  --color-ok-700: #165239;
 
   --color-warn-50: #fdf6e9;
   --color-warn-100: #f9e6c4;
+  --color-warn-200: #f2cf94;
   --color-warn-500: #c98a2b;
   --color-warn-600: #9a6315;
+  --color-warn-700: #7a4e10;
 
   --color-danger-50: #fef2f2;
   --color-danger-100: #fde2e1;
@@ -61,8 +70,10 @@
 
   --color-info-50: #eff6ff;
   --color-info-100: #dcebfe;
+  --color-info-200: #bedafd;
   --color-info-500: #3b76b8;
   --color-info-600: #1d4e89;
+  --color-info-700: #173d6d;
 
   /* ---------- Sombras y radios ---------- */
   --shadow-soft: 0 1px 2px rgba(24, 23, 21, 0.04),
@@ -74,14 +85,94 @@
 
   /* ---------- Controles y foco ---------- */
   --control-md: 2.5rem;
-  --focus-ring: 2px solid #181715;
+  --focus-ring: 2px solid var(--color-ink);
   --focus-shadow: rgba(24, 23, 21, 0.14);
+  --backdrop-scrim: rgba(24, 23, 21, 0.45);
+}
+
+/* ---------- Editorial Dark Mode (Obsidiana cálida) ---------- */
+:root[data-theme="dark"] {
+  /* Superficies */
+  --color-canvas: #121110;
+  --color-surface: #1b1917;
+  --color-subtle: #24211e;
+  --color-inset: #2d2925;
+  --color-line: #312c27;
+  --color-line-strong: #4a433c;
+
+  /* Tinta (contraste AA/AAA sobre #121110 y #1b1917) */
+  --color-ink: #f4f1ec;
+  --color-ink-soft: #c4beb5;
+  --color-ink-mute: #968f86;
+
+  /* Banner superior sobrio en modo oscuro */
+  --color-banner-bg: #1b1917;
+  --color-banner-ink: #c4beb5;
+
+  /* Marca invertida: marfil cálido + tinta obsidiana */
+  --color-brand-50: #24211e;
+  --color-brand-100: #2e2a26;
+  --color-brand-200: #3f3a34;
+  --color-brand-300: #665f56;
+  --color-brand-400: #968f86;
+  --color-brand-500: #d6d0c7;
+  --color-brand-600: #f4f1ec;
+  --color-brand-700: #e0dad0;
+  --color-brand-800: #ebe6de;
+  --color-brand-900: #ffffff;
+
+  /* Acento terracota luminoso sobre oscuro */
+  --color-accent-50: #2d1e17;
+  --color-accent-100: #3f291f;
+  --color-accent-500: #d98e68;
+  --color-accent-600: #e6a07c;
+  --color-accent-700: #f0b596;
+
+  /* Escalas semánticas opacas y accesibles */
+  --color-ok-50: #13251d;
+  --color-ok-100: #193327;
+  --color-ok-200: #244a38;
+  --color-ok-500: #34d399;
+  --color-ok-600: #4ade80;
+  --color-ok-700: #86efac;
+
+  --color-warn-50: #2b2112;
+  --color-warn-100: #3b2d16;
+  --color-warn-200: #594320;
+  --color-warn-500: #f59e0b;
+  --color-warn-600: #fbbf24;
+  --color-warn-700: #fcd34d;
+
+  --color-danger-50: #2c1518;
+  --color-danger-100: #3e1c21;
+  --color-danger-200: #5e2930;
+  --color-danger-500: #f87171;
+  --color-danger-600: #fb7185;
+  --color-danger-700: #fda4af;
+
+  --color-info-50: #142033;
+  --color-info-100: #1b2c47;
+  --color-info-200: #284169;
+  --color-info-500: #60a5fa;
+  --color-info-600: #7cb6fb;
+  --color-info-700: #93c5fd;
+
+  /* Sombras, foco y backdrop */
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.45),
+    0 14px 36px rgba(0, 0, 0, 0.38);
+  --focus-shadow: rgba(244, 241, 236, 0.2);
+  --backdrop-scrim: rgba(6, 6, 5, 0.74);
 }
 
 @layer base {
   html {
     color-scheme: light;
     scroll-behavior: smooth;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
   }
 
   body {
@@ -399,8 +490,29 @@
     animation: media-dialog-in 0.16s ease-out;
   }
 
+  /* ---------- Botón de cambio de tema (cero flicker en primer pintado) ---------- */
+  [data-theme-toggle] [data-icon-moon] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-theme-toggle] [data-icon-sun] {
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html[data-theme="dark"] [data-theme-toggle] [data-icon-sun] {
+    display: inline-flex;
+  }
+
+  html[data-theme="dark"] [data-theme-toggle] [data-icon-moon] {
+    display: none;
+  }
+
   dialog.media-dialog::backdrop {
-    background-color: rgba(24, 23, 21, 0.45);
+    background-color: var(--backdrop-scrim);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
   }

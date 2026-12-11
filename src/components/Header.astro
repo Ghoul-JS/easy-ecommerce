@@ -102,10 +102,42 @@ const navLinkClass = (active: boolean) =>
           Registrarse
         </a>
       )}
+
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Cambiar tema de color"
+        aria-pressed="false"
+        title="Cambiar a modo oscuro"
+        class="btn btn-ghost btn-sm h-8 w-8 rounded-full p-0 text-ink-soft hover:text-ink"
+      >
+        <span data-icon-moon>
+          <Icon name="moon" size={16} />
+        </span>
+        <span data-icon-sun>
+          <Icon name="sun" size={16} />
+        </span>
+      </button>
     </nav>
 
     {/* Mobile navigation (native <details>, zero JS) */}
     <div class="flex items-center gap-2 md:hidden">
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Cambiar tema de color"
+        aria-pressed="false"
+        title="Cambiar a modo oscuro"
+        class="btn btn-ghost btn-sm px-2 text-ink-soft hover:text-ink"
+      >
+        <span data-icon-moon>
+          <Icon name="moon" size={18} />
+        </span>
+        <span data-icon-sun>
+          <Icon name="sun" size={18} />
+        </span>
+      </button>
+
       {user && (
         <a
           href="/carrito"
